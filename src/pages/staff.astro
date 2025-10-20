@@ -203,42 +203,23 @@ export const metadata = {
         ) : (
           <article class="wiki-card">
             <h2 class="section-title">Staff Login</h2>
-            <form id="staff-login" action="/api/login" method="POST" style="display:grid; gap: var(--space-md); max-width: 420px;">
+            <form action="/api/login?redirect=/admin" method="POST" style="display:grid; gap: var(--space-md); max-width: 420px;">
               <label>
                 <span style="display:block; margin-bottom:.25rem;">Username</span>
-                <input type="text" name="username" required style="width:100%; padding:.6rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);" />
+                <input type="text" name="username" required autocomplete="username" style="width:100%; padding:.6rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);" />
               </label>
               <label>
                 <span style="display:block; margin-bottom:.25rem;">Password</span>
-                <input type="password" name="password" required style="width:100%; padding:.6rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);" />
+                <input type="password" name="password" required autocomplete="current-password" style="width:100%; padding:.6rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);" />
               </label>
               <button type="submit" class="btn btn-primary">Sign in</button>
-              <p id="login-error" style="color: var(--warning-color); display:none;">Invalid username or password.</p>
+              <p id="login-error" style="color: var(--warning-color); display:none;"></p>
             </form>
             <script>
-              const form = document.getElementById('staff-login');
               const err = document.getElementById('login-error');
-              form?.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                err.style.display = 'none';
-                const fd = new FormData(form);
-                const payload = { username: String(fd.get('username')||'').trim(), password: String(fd.get('password')||'') };
-                if (!payload.username || !payload.password) { err.textContent = 'Please enter both username and password.'; err.style.display = 'block'; return; }
-                try {
-                  const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload), credentials: 'same-origin' });
-                  if (res.ok) { window.location.href = '/admin'; return; }
-                  const data = await res.json().catch(()=>({}));
-                  err.textContent = data?.error || 'Login failed';
-                  err.style.display = 'block';
-                } catch (e) {
-                  err.textContent = 'Network error. Please try again.';
-                  err.style.display = 'block';
-                }
-              });
-              // Also show server-driven error if landed here via redirect
               const q = new URLSearchParams(location.search);
               const bad = q.get('login');
-              if (bad === 'failed') err.style.display = 'block';
+              if (bad === 'failed') { err.textContent = 'Invalid username or password.'; err.style.display = 'block'; }
               if (bad === 'missing') { err.textContent = 'Please enter both username and password.'; err.style.display = 'block'; }
             </script>
           </article>
