@@ -61,7 +61,7 @@ export const metadata = {
         {username ? (
           <article class="wiki-card">
             <h2 class="section-title">Admin Control Panel</h2>
-            <p class="section-subtitle" style="margin:0 0 var(--space-xl) 0;">Signed in as <strong>{username}</strong> — Roles: {roles.join(', ') || 'None'}</p>
+            <p class="section-subtitle" style="margin:0 0 var(--space-xl) 0;">Signed in as <strong>{username}</strong> — Roles: {roles.length ? roles.map((r) => (<span class="role-badge" data-role={r} style="margin-right:.35rem;">{r}</span>)) : 'None'}</p>
 
             <div style="display:flex; gap: var(--space-md); margin-bottom: var(--space-xl);">
               <button class="btn btn-secondary" onclick="fetch('/api/logout', {method:'POST'}).then(()=>location.href='/staff')">Sign out</button>
@@ -94,11 +94,16 @@ export const metadata = {
                     <div style="flex: 3 1 480px; min-width:320px;">
                       <h3 id="editor-title">Editor</h3>
                       <textarea id="wiki-content" style="width:100%; min-height:320px; padding:.75rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);"></textarea>
-                      <div style="display:flex; gap:.5rem; margin-top:.5rem;">
+                      <div style="display:flex; gap:.5rem; margin-top:.5rem; align-items:center; flex-wrap:wrap;">
                         <button id="btn-save" class="btn btn-primary" disabled>Save</button>
                         <button id="btn-delete" class="btn btn-secondary" disabled>Delete</button>
+                        <label style="display:inline-flex; align-items:center; gap:.35rem; margin-left:.25rem;">
+                          <input type="checkbox" id="toggle-preview" /> Show Preview
+                        </label>
+                        <button id="btn-open" class="btn btn-secondary" disabled>Open Page</button>
                         <span id="wiki-msg" style="color: var(--text-secondary);"></span>
                       </div>
+                      <iframe id="wiki-preview" title="Wiki Preview" style="display:none; width:100%; height:55vh; margin-top:.75rem; border:1px solid var(--border-color); border-radius:10px; background: var(--bg-tertiary);"></iframe>
                     </div>
                   </div>
                 </div>
@@ -173,11 +178,12 @@ export const metadata = {
                       + '<button id="btn-add-role" class="btn btn-primary">Add Role</button>'
                       + '<span style="color:var(--text-secondary)">Founder cannot be added/removed here.</span>'
                       + '</div>';
-                // Role selector
+        // Role selector + global select-all
                 html += '<div style="margin-bottom:.75rem;">'
                       + '<label>Role<br><select id="role-select" style="padding:.5rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);"></select></label>'
                       + ' <button id="btn-delete-role" class="btn btn-secondary">Delete Role</button>'
                       + '</div>';
+        html += '<div style="margin: .25rem 0 .75rem 0;"><label><input type="checkbox" id="selall-global"> Select All Permissions</label></div>';
                 // Permissions grid
                 html += '<div id="perm-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .75rem;"></div>';
                 html += '<div style="margin-top:.5rem; display:flex; gap:.5rem;"><button id="btn-save-perms" class="btn btn-primary">Update Role</button><span id="roles-msg" style="color:var(--text-secondary)"></span></div>';
@@ -225,6 +231,15 @@ export const metadata = {
                 select.addEventListener('change', () => renderGrid(currentRole()));
                 select.value = roles[0] || '';
                 renderGrid(currentRole());
+                // Global select all
+                root.querySelector('#selall-global')?.addEventListener('change', (ev) => {
+                  const on = ev.target.checked;
+                  grid.querySelectorAll('input[type=checkbox][data-perm]')?.forEach(cb => { cb.checked = on; });
+                });
+                select.addEventListener('change', () => {
+                  const g = root.querySelector('#selall-global');
+                  if (g) g.checked = false;
+                });
 
                 // Add role
                 root.querySelector('#btn-add-role')?.addEventListener('click', async () => {
@@ -254,6 +269,7 @@ export const metadata = {
               loadRolesPanel();
 
               // Wiki manager client script: list, load, create, save, delete
+              let currentSlug = '';
               async function refreshWikiList() {
                 const ul = document.getElementById('wiki-list');
                 const r = await fetch('/api/wiki/list');
@@ -275,10 +291,21 @@ export const metadata = {
                   (document.getElementById('wiki-content')).value = doc.content;
                   (document.getElementById('btn-save')).disabled = false;
                   (document.getElementById('btn-delete')).disabled = false;
+                  (document.getElementById('btn-open')).disabled = false;
+                  currentSlug = slug;
+                  const frame = document.getElementById('wiki-preview');
+                  const show = (document.getElementById('toggle-preview')).checked;
+                  if (frame && show) frame.src = `/wiki/${slug}?t=${Date.now()}`;
                   (document.getElementById('btn-save')).onclick = async () => {
                     const content = (document.getElementById('wiki-content')).value;
                     const r2 = await fetch('/api/wiki/save', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ slug, content }) });
-                    document.getElementById('wiki-msg').textContent = r2.ok ? 'Saved' : 'Save failed';
+                    const ok = r2.ok;
+                    document.getElementById('wiki-msg').textContent = ok ? 'Saved' : 'Save failed';
+                    if (ok) {
+                      const show = (document.getElementById('toggle-preview')).checked;
+                      const frame = document.getElementById('wiki-preview');
+                      if (frame && show) frame.src = `/wiki/${slug}?t=${Date.now()}`;
+                    }
                   };
                   (document.getElementById('btn-delete')).onclick = async () => {
                     if (!confirm(`Delete page ${slug}?`)) return;
@@ -297,6 +324,18 @@ export const metadata = {
                 if (!slug) slug = title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
                 const r = await fetch('/api/wiki/create', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ title, slug }) });
                 if (r.ok) refreshWikiList(); else alert('Create failed');
+              });
+
+              // Preview controls
+              (document.getElementById('toggle-preview'))?.addEventListener('change', () => {
+                const frame = document.getElementById('wiki-preview');
+                const show = (document.getElementById('toggle-preview')).checked;
+                if (!frame) return;
+                frame.style.display = show ? 'block' : 'none';
+                if (show && currentSlug) frame.src = `/wiki/${currentSlug}?t=${Date.now()}`;
+              });
+              (document.getElementById('btn-open'))?.addEventListener('click', () => {
+                if (currentSlug) window.open(`/wiki/${currentSlug}`, '_blank');
               });
             </script>
           </article>

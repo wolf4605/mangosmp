@@ -14,7 +14,7 @@
 export const serverConfig = {
   // Basic server details
   name: "Mango SMP",
-  version: "1.20.4",
+  version: "1.21.8",
   maxPlayers: 50,
   serverIP: "mangosmp.org", // Server hostname
   // Protocol-specific ports

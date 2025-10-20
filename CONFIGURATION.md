@@ -12,7 +12,7 @@ This is the **primary file** you'll edit to customize your server information. A
 ```typescript
 export const serverConfig = {
   name: "Mango SMP",                    // Your server name
-  version: "1.20.4",                    // Minecraft version
+  version: "1.21.8",                    // Minecraft version
   maxPlayers: 50,                       // Maximum players
   serverIP: "mangosmp.org",             // Server IP address
   serverPort: 19132,                    // Server port
@@ -138,7 +138,7 @@ Configure what to show when the server is offline:
 fallbackStatus: {
   online: false,
   players: { online: 0, max: 50 },
-  version: "1.20.4",
+  version: "1.21.8",
   motd: "Mango SMP - Currently Offline"
 }
 ```

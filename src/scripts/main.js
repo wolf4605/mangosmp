@@ -180,7 +180,7 @@ function parseAPIResponse(data, apiName) {
               online: data.players?.now || 0,
               max: data.players?.max || 50
             },
-            version: data.server?.name || '1.20.4',
+            version: data.server?.name || '1.21.8',
             latency: data.duration ? Math.round(data.duration) : undefined
           };
         }
@@ -194,7 +194,7 @@ function parseAPIResponse(data, apiName) {
               online: data.players?.online || 0,
               max: data.players?.max || 50
             },
-            version: data.version || '1.20.4',
+            version: data.version || '1.21.8',
             latency: data.debug?.ping ? Math.round(data.debug.ping) : undefined
           };
         }
@@ -208,7 +208,7 @@ function parseAPIResponse(data, apiName) {
               online: data.players?.online || 0,
               max: data.players?.max || 50
             },
-            version: data.version?.name || '1.20.4',
+            version: data.version?.name || '1.21.8',
             latency: data.round_trip_latency ? Math.round(data.round_trip_latency) : undefined
           };
         }

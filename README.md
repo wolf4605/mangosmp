@@ -75,7 +75,7 @@ mango-smp-landing/
 ```typescript
 export const serverConfig = {
   name: "Mango SMP",
-  version: "1.20.4",
+  version: "1.21.8",
   maxPlayers: 50,
   serverIP: "mangosmp.org",
   discord: "https://discord.gg/mangosmp",

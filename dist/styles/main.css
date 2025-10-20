@@ -81,6 +81,8 @@
   --z-modal: 1040;
   --z-popover: 1050;
   --z-tooltip: 1060;
+  /* Dynamic header height fallback (overridden by JS at runtime) */
+  --header-offset: 110px;
 }
 
 /* Base HTML and body styles */
@@ -104,9 +106,21 @@ body {
   overflow-x: hidden; /* Prevent horizontal scroll */
 }
 
+/* Lock background scroll when mobile nav is open */
+body.menu-open {
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Page main offset for subpages without tall heroes (use dynamic header height) */
+.page-main {
+  /* Ensure content never sits under the fixed header */
+  padding-top: calc(var(--header-offset) + var(--space-xl) + env(safe-area-inset-top));
+}
+
 /* Offset in-page anchor targets to account for fixed header */
 :target {
-  scroll-margin-top: calc(80px + env(safe-area-inset-top));
+  scroll-margin-top: calc(var(--header-offset) + var(--space-sm) + env(safe-area-inset-top));
 }
 
 /* Make images and media scale responsively by default */
@@ -202,10 +216,10 @@ code {
 
 /* Container class for consistent max-width and centering */
 .container {
-  max-width: 1200px;
+  max-width: 1320px; /* widen page content */
   margin: 0 auto;
-  /* Use smaller horizontal padding on small devices and larger on wide screens */
-  padding: 0 clamp(var(--space-md), 4vw, var(--space-2xl));
+  /* Slightly reduce side padding to gain usable width on laptops */
+  padding: 0 clamp(var(--space-sm), 2.5vw, var(--space-xl));
 }
 
 /* Section spacing and layout */
@@ -224,16 +238,18 @@ section {
   margin-bottom: var(--space-md);
   position: relative;
   letter-spacing: 0.3px; /* headings slightly spaced for Bungee */
+  display: inline-block; /* underline matches text width */
+  padding-bottom: var(--space-sm); /* space for underline */
 }
 
 .section-title::after {
   content: '';
   position: absolute;
-  bottom: -var(--space-sm);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 3px;
+  left: 0;
+  right: 0;
+  bottom: 0; /* draw directly under the text */
+  width: 100%;
+  height: 4px;
   background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
   border-radius: var(--radius-sm);
 }
@@ -262,9 +278,9 @@ section {
   transition: all var(--transition-normal);
 }
 
-/* Ensure main content is not hidden under the fixed header */
+/* Global main padding removed so homepage isn't pushed down; subpages use .page-main */
 main {
-  padding-top: calc(70px + env(safe-area-inset-top));
+  padding-top: 0;
 }
 
 /* Scrolled header state with enhanced styling */
@@ -497,6 +513,17 @@ main {
   z-index: 3;
 }
 
+/* Reduce top spacing before the feature boxes under "Browse Topics" */
+.wiki-browse {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-2xl); /* tighter space below the cards */
+}
+
+/* Pull the cards closer to the heading/subtitle on the wiki page */
+.wiki-browse .section-header {
+  margin-bottom: var(--space-xl);
+}
+
 /* Hero content styling */
 .hero-content {
   animation: slideInLeft 1s ease-out;
@@ -700,7 +727,7 @@ main {
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
   width: 100%;
-  max-width: 415px;
+  max-width: clamp(340px, 92vw, 520px);
 }
 
 .ip-box {
@@ -708,6 +735,7 @@ main {
   align-items: center;
   width: 100%;
   gap: var(--space-sm);
+  flex-wrap: wrap;
 }
 
 .ip-label {
@@ -724,6 +752,39 @@ main {
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+  cursor: text;
+}
+
+/* Prettier inline IP chip inside join steps and paragraphs */
+.step-content .ip-address,
+p .ip-address {
+  display: inline-block;
+  background: rgba(255, 107, 53, 0.10);
+  border-color: rgba(255, 107, 53, 0.35);
+  color: var(--primary-color);
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 10px rgba(255, 107, 53, 0.12);
+  /* Slightly lower the chip to tighten the space above it */
+  vertical-align: -2px;
+}
+
+/* In wiki cards, show the inline IP chip on its own line with a small top gap */
+.wiki-card p .ip-address {
+  display: block;              /* start on its own line */
+  width: max-content;          /* keep the chip hugging its text */
+  margin-top: var(--space-sm); /* small gap from the paragraph above */
+}
+
+.ip-address::selection {
+  background: rgba(255, 107, 53, 0.25);
+  color: #fff;
 }
 
 .copy-btn {
@@ -735,11 +796,68 @@ main {
   cursor: pointer;
   font-size: 1.1rem;
   transition: all var(--transition-fast);
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .copy-btn:hover {
   background: var(--accent-color);
   transform: scale(1.1);
+}
+
+/* Copy feedback state */
+.copy-btn.copied::after {
+  content: 'Copied!';
+  position: absolute;
+  top: -1.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Wiki content card wrapper for subpages */
+.wiki-card,
+/* Auto-cardify wiki <article> blocks so subpages don't need extra markup */
+.page-main > article {
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  padding: var(--space-2xl);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: all var(--transition-normal);
+  margin-top: var(--space-2xl); /* push box down from header area */
+}
+
+/* Ensure the first wiki card on subpages clears the fixed header fully
+   by applying header-aware margin to the BOX itself (not just inner text). */
+.page-main .breadcrumbs + .wiki-card,
+.page-main .breadcrumbs + article {
+  /* Use the dynamic header height plus a small buffer (reduced for a tighter layout) */
+  margin-top: calc(var(--header-offset) + var(--space-xs));
+}
+
+.wiki-card:hover,
+.page-main > article:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px var(--shadow-medium);
+  border-color: var(--primary-color);
+}
+
+/* Tighter heading spacing inside wiki cards */
+.wiki-card h3 {
+  margin-bottom: var(--space-sm);
+}
+
+/* Subtle inline note style in wiki cards */
+.wiki-note {
+  display: inline-block;
+  color: var(--text-muted);
+  font-size: 0.95rem;
 }
 
 /* Hero visual section */
@@ -826,11 +944,13 @@ main {
 
 /* Features grid layout */
 .features-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: clamp(var(--space-md), 2.5vw, var(--space-xl));
   position: relative;
   z-index: 2;
+  justify-content: center; /* centers the last row */
+  align-items: stretch;
 }
 
 /* Feature card styling */
@@ -843,6 +963,8 @@ main {
   transition: all var(--transition-normal);
   position: relative;
   overflow: hidden;
+  flex: 1 1 260px;        /* responsive base width */
+  min-width: 260px;       /* ensures reasonable minimum */
 }
 
 .feature-card::before {
@@ -1456,7 +1578,8 @@ main {
   /* Navigation mobile styles */
   .nav-menu {
     position: fixed;
-    top: calc(70px + env(safe-area-inset-top)); /* Adjust based on your header height and safe area */
+    /* Position dropdown directly below the actual header height */
+    top: calc(var(--header-offset) + env(safe-area-inset-top));
     left: 0;
     right: 0;
     background: rgba(26, 26, 26, 0.98);
@@ -1464,12 +1587,16 @@ main {
     border-top: 1px solid var(--border-color);
     border-bottom: 1px solid var(--border-color);
     flex-direction: column;
-    padding: var(--space-xl);
+    padding: calc(var(--space-lg) + env(safe-area-inset-top)) var(--space-xl) calc(var(--space-xl) + env(safe-area-inset-bottom));
     gap: var(--space-lg);
     transform: translateY(-150%);
     transition: transform var(--transition-normal);
     z-index: var(--z-dropdown);
     box-shadow: 0 4px 20px var(--shadow-medium);
+    max-height: calc(100vh - var(--header-offset) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   
   .nav-menu.active {
@@ -1511,9 +1638,9 @@ main {
     height: 150px;
   }
   
-  /* Features grid mobile */
-  .features-grid {
-    grid-template-columns: 1fr;
+  /* Features grid mobile (flexbox) */
+  .features-grid .feature-card {
+    flex: 1 1 100%;
   }
   
   /* Info grid mobile */
@@ -1567,6 +1694,23 @@ main {
     width: 100%;
     max-width: 320px;
     justify-content: center;
+  }
+}
+
+/* iPad / medium screens (<= 1200px) subtle spacing & nav tweaks */
+@media (max-width: 1200px) and (min-width: 993px) {
+  .nav-menu {
+    gap: clamp(0.4rem, 0.8vw, 0.9rem);
+  }
+  .logo {
+    gap: var(--space-xs);
+  }
+  .feature-card {
+    padding: var(--space-xl) var(--space-xl);
+  }
+  .container {
+    padding-left: clamp(var(--space-sm), 2vw, var(--space-lg));
+    padding-right: clamp(var(--space-sm), 2vw, var(--space-lg));
   }
 }
 
@@ -1645,7 +1789,7 @@ main {
 
 .wiki-sidebar {
   position: sticky;
-  top: calc(70px + var(--space-md));
+  top: calc(var(--header-offset) + var(--space-md));
   align-self: start;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -1692,6 +1836,43 @@ main {
 
 .breadcrumbs a {
   color: var(--text-accent);
+}
+
+/* Role badges for admin/staff UIs */
+.role-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+.role-badge[data-role="Founder"] {
+  background: rgba(255, 107, 53, 0.15);
+  border-color: rgba(255, 107, 53, 0.45);
+  color: #ffa37a;
+}
+.role-badge[data-role="Admin"] {
+  background: rgba(52, 152, 219, 0.15);
+  border-color: rgba(52, 152, 219, 0.45);
+  color: #79b8e8;
+}
+.role-badge[data-role="Moderator"] {
+  background: rgba(39, 174, 96, 0.15);
+  border-color: rgba(39, 174, 96, 0.45);
+  color: #7dd9a2;
+}
+.role-badge[data-role="Helper"] {
+  background: rgba(155, 89, 182, 0.15);
+  border-color: rgba(155, 89, 182, 0.45);
+  color: #c89bdd;
+}
+.role-badge[data-role="Development Access"] {
+  background: rgba(241, 196, 15, 0.15);
+  border-color: rgba(241, 196, 15, 0.45);
+  color: #f6dc7a;
 }
 
 @media (max-width: 992px) {

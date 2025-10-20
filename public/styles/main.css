@@ -1838,6 +1838,43 @@ p .ip-address {
   color: var(--text-accent);
 }
 
+/* Role badges for admin/staff UIs */
+.role-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+.role-badge[data-role="Founder"] {
+  background: rgba(255, 107, 53, 0.15);
+  border-color: rgba(255, 107, 53, 0.45);
+  color: #ffa37a;
+}
+.role-badge[data-role="Admin"] {
+  background: rgba(52, 152, 219, 0.15);
+  border-color: rgba(52, 152, 219, 0.45);
+  color: #79b8e8;
+}
+.role-badge[data-role="Moderator"] {
+  background: rgba(39, 174, 96, 0.15);
+  border-color: rgba(39, 174, 96, 0.45);
+  color: #7dd9a2;
+}
+.role-badge[data-role="Helper"] {
+  background: rgba(155, 89, 182, 0.15);
+  border-color: rgba(155, 89, 182, 0.45);
+  color: #c89bdd;
+}
+.role-badge[data-role="Development Access"] {
+  background: rgba(241, 196, 15, 0.15);
+  border-color: rgba(241, 196, 15, 0.45);
+  color: #f6dc7a;
+}
+
 @media (max-width: 992px) {
   .wiki-layout {
     grid-template-columns: 1fr;

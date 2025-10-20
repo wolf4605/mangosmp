@@ -7,6 +7,14 @@ export const metadata = {
   title: `${serverConfig.name} Wiki`,
   description: `Documentation, guides, and info about ${serverConfig.name}`,
 };
+// Provide serialized client-safe config for inline script without template parsing issues
+const clientCfg = {
+  serverIP: serverConfig.serverIP,
+  serverPort: serverConfig.serverPort,
+  javaPort: serverConfig.javaPort,
+  bedrockPort: serverConfig.bedrockPort,
+};
+const clientCfgJSON = JSON.stringify(clientCfg);
 ---
 
 <!DOCTYPE html>
@@ -100,13 +108,8 @@ export const metadata = {
     <Footer serverStatus={{ online: false, players: { online: 0, max: 0 }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
 
     <Navigation />
-    <script>
-      window.serverConfig = Object.assign({}, window.serverConfig || {}, {
-        serverIP: "{serverConfig.serverIP}",
-        serverPort: {serverConfig.serverPort},
-        javaPort: {serverConfig.javaPort},
-        bedrockPort: {serverConfig.bedrockPort}
-      });
+    <script is:inline>
+      window.serverConfig = Object.assign({}, window.serverConfig || {}, JSON.parse('{clientCfgJSON}'));
     </script>
     <script type="module" src="/src/scripts/main.js" defer></script>
   </body>
