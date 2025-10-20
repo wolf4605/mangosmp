@@ -339,6 +339,7 @@ section {
 /* Mobile menu active state */
 .nav-toggle.active .bar:nth-child(1) {
   transform: rotate(45deg) translate(5px, 5px);
+  background-color: var(--primary-color);
 }
 
 .nav-toggle.active .bar:nth-child(2) {
@@ -347,6 +348,12 @@ section {
 
 .nav-toggle.active .bar:nth-child(3) {
   transform: rotate(-45deg) translate(7px, -6px);
+  background-color: var(--primary-color);
+}
+
+/* Add transition for smooth animation */
+.nav-toggle .bar {
+  transition: all var(--transition-normal);
 }
 
 /* ===== HERO SECTION ===== */
@@ -465,8 +472,10 @@ section {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
-  width: fit-content;
+  width: 100%;
+  max-width: 415px;
   flex-wrap: wrap;
+  justify-content: center;
 }
 
 .status-indicator {
@@ -616,12 +625,15 @@ section {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
-  width: fit-content;
+  width: 100%;
+  max-width: 415px;
 }
 
 .ip-box {
-display: flex;
-align-items: center;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: var(--space-sm);
 }
 
 .ip-label {
@@ -1075,6 +1087,10 @@ align-items: center;
   filter: drop-shadow(0 0 10px var(--primary-color)) brightness(0) invert(1);
 }
 
+.link-icon img[src*="Reddit_Icon.svg"] {
+  filter: drop-shadow(0 0 10px var(--primary-color));
+}
+
 .link-icon-fallback {
   font-size: 3rem;
   filter: drop-shadow(0 0 10px var(--primary-color));
@@ -1102,14 +1118,14 @@ align-items: center;
   filter: drop-shadow(0 0 10px #5865F2);
 }
 
-/* YouTube link special styling */
-.community-link.youtube:hover {
-  border-color: #FF0000;
+/* TikTok link special styling */
+.community-link.tiktok:hover {
+  border-color: #FE2C55;
   box-shadow: 0 20px 40px rgba(255, 0, 0, 0.3);
 }
 
-.community-link.youtube .link-icon {
-  filter: drop-shadow(0 0 10px #FF0000);
+.community-link.tiktok .link-icon {
+  filter: drop-shadow(0 0 10px #FE2C55);
 }
 
 /* Reddit link special styling */
@@ -1364,25 +1380,43 @@ align-items: center;
   /* Navigation mobile styles */
   .nav-menu {
     position: fixed;
-    top: 100%;
+    top: 70px; /* Adjust based on your header height */
     left: 0;
     right: 0;
-    background: var(--bg-primary);
+    background: rgba(26, 26, 26, 0.98);
+    backdrop-filter: blur(10px);
     border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
     flex-direction: column;
     padding: var(--space-xl);
     gap: var(--space-lg);
-    transform: translateY(-100%);
+    transform: translateY(-150%);
     transition: transform var(--transition-normal);
     z-index: var(--z-dropdown);
+    box-shadow: 0 4px 20px var(--shadow-medium);
   }
   
   .nav-menu.active {
     transform: translateY(0);
   }
   
+  .nav-menu .nav-link {
+    width: 100%;
+    text-align: center;
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    font-size: 1.1rem;
+    transition: all var(--transition-normal);
+  }
+
+  .nav-menu .nav-link:hover {
+    background: var(--bg-tertiary);
+    transform: translateY(0);
+  }
+  
   .nav-toggle {
     display: flex;
+    z-index: var(--z-dropdown);
   }
   
   /* Hero section mobile layout */

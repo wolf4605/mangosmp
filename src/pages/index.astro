@@ -18,6 +18,7 @@ import { fetchServerStatus, getStatusText, getStatusIndicatorClass } from '../ut
 import Hero from '../components/Hero.astro';
 import Features from '../components/Features.astro';
 import ServerInfo from '../components/ServerInfo.astro';
+import Navigation from '../components/Navigation.astro';
 import Rules from '../components/Rules.astro';
 import Community from '../components/Community.astro';
 import Join from '../components/Join.astro';
@@ -159,5 +160,8 @@ export const metadata = {
     
     <!-- Load main JavaScript file -->
     <script src="/src/scripts/main.js"></script>
+    
+    <!-- Client-side navigation handler -->
+    <Navigation />
   </body>
 </html>

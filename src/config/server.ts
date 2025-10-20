@@ -25,7 +25,8 @@ export const serverConfig = {
   website: "https://mangosmp.org",
   youtube: "https://youtube.com/@mangosmp",
   reddit: "https://reddit.com/r/mangosmp",
-  
+  tiktok: "https://www.tiktok.com/@ludwigmango/",
+
   // SEO and metadata
   description: "Join Mango SMP, the most welcoming Minecraft survival server. Build, explore, and create lasting friendships in our vibrant community.",
   keywords: "Minecraft, SMP, Survival, Multiplayer, Server, Community, Mango SMP",
