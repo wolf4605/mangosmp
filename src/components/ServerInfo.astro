@@ -10,7 +10,7 @@
  * @version 1.0.0
  */
 
-import { serverConfig, getServerAddress, type ServerStatus } from '../config/server';
+import { serverConfig, getServerAddress, getBedrockPort, type ServerStatus } from '../config/server';
 
 interface Props {
   serverStatus: ServerStatus;
@@ -33,16 +33,21 @@ const { serverStatus } = Astro.props;
           <li><strong>Difficulty:</strong> {serverConfig.technicalDetails.difficulty}</li>
           <li><strong>PvP:</strong> {serverConfig.technicalDetails.pvp}</li>
           <li><strong>Crossplay:</strong> {serverConfig.technicalDetails.crossplay}</li>
+          <li><strong>Bedrock Port:</strong> {getBedrockPort()}</li>
         </ul>
       </div>
       
       <div class="info-card">
         <h3>Quick Connect</h3>
         <div class="connect-info">
-          <p>Copy the IP address below and paste it into your Minecraft server list:</p>
+          <p>Copy the IP and port below:</p>
+          <div class="ip-display" style="margin-bottom: .75rem;">
+            <code class="ip-address">{getServerAddress()}</code>
+            <button class="copy-btn" onclick="copyTextWithTooltip(this, 'mangosmp.org')" title="Copy IP">Copy</button>
+          </div>
           <div class="ip-display">
-            <code>{getServerAddress()}</code>
-            <button class="copy-btn" onclick="copyToClipboard('{getServerAddress()}')">Copy</button>
+            <code class="ip-address">Bedrock: {getBedrockPort()}</code>
+            <button class="copy-btn" onclick={`copyTextWithTooltip(this, '${getBedrockPort()}')`} title="Copy Bedrock Port">Copy</button>
           </div>
         </div>
       </div>

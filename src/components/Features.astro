@@ -43,7 +43,7 @@ function getFeatureEmoji(iconName: string): string {
       {serverConfig.features.map((feature, index) => (
         <div class="feature-card">
           <div class="feature-icon">
-            <img src={`/${feature.icon}`} alt={feature.title} onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <img src={`/${feature.icon}`} alt={feature.title} loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
             <div class="feature-icon-fallback" style="display: none;">{getFeatureEmoji(feature.icon)}</div>
           </div>
           <h3 class="feature-title">{feature.title}</h3>

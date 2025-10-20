@@ -50,7 +50,7 @@
   
   /* Typography */
   --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Orbitron', 'Inter', sans-serif;
+  --font-display: 'Bungee', 'Inter', sans-serif;
   
   /* Spacing Scale */
   --space-xs: 0.25rem;    /* 4px */
@@ -81,12 +81,20 @@
   --z-modal: 1040;
   --z-popover: 1050;
   --z-tooltip: 1060;
+  /* Dynamic header height fallback (overridden by JS at runtime) */
+  --header-offset: 110px;
 }
 
 /* Base HTML and body styles */
 html {
   scroll-behavior: smooth; /* Enable smooth scrolling for anchor links */
-  font-size: 16px; /* Set base font size for rem calculations */
+  /*
+    Fluid root font-size for better scaling across devices.
+    - 14px on very small screens
+    - 16px default
+    - 20px on large screens
+  */
+  font-size: clamp(14px, calc(12px + 0.8vw), 20px);
 }
 
 body {
@@ -98,9 +106,52 @@ body {
   overflow-x: hidden; /* Prevent horizontal scroll */
 }
 
+/* Lock background scroll when mobile nav is open */
+body.menu-open {
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Page main offset for subpages without tall heroes (use dynamic header height) */
+.page-main {
+  /* Ensure content never sits under the fixed header */
+  padding-top: calc(var(--header-offset) + var(--space-xl) + env(safe-area-inset-top));
+}
+
+/* Offset in-page anchor targets to account for fixed header */
+:target {
+  scroll-margin-top: calc(var(--header-offset) + var(--space-sm) + env(safe-area-inset-top));
+}
+
+/* Make images and media scale responsively by default */
+img, picture, video, svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Improved touch targets and accessibility for interactive elements */
+.btn, .nav-link, .copy-btn, .nav-toggle {
+  /* Ensure minimum touch target of 44x44px per accessibility guidelines */
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Utility: visually hide but accessible for screen readers */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 /* ===== TYPOGRAPHY ===== */
 
-/* Heading styles with proper hierarchy and spacing */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: 700;
@@ -134,7 +185,8 @@ h4 {
 p {
   margin-bottom: var(--space-md);
   color: var(--text-secondary);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+  line-height: 1.7; /* slightly more comfortable to read */
 }
 
 /* Link styles with hover effects */
@@ -142,6 +194,7 @@ a {
   color: var(--text-accent);
   text-decoration: none;
   transition: color var(--transition-fast);
+  outline-offset: 2px;
 }
 
 a:hover {
@@ -163,9 +216,10 @@ code {
 
 /* Container class for consistent max-width and centering */
 .container {
-  max-width: 1200px;
+  max-width: 1320px; /* widen page content */
   margin: 0 auto;
-  padding: 0 var(--space-lg);
+  /* Slightly reduce side padding to gain usable width on laptops */
+  padding: 0 clamp(var(--space-sm), 2.5vw, var(--space-xl));
 }
 
 /* Section spacing and layout */
@@ -183,16 +237,19 @@ section {
 .section-title {
   margin-bottom: var(--space-md);
   position: relative;
+  letter-spacing: 0.3px; /* headings slightly spaced for Bungee */
+  display: inline-block; /* underline matches text width */
+  padding-bottom: var(--space-sm); /* space for underline */
 }
 
 .section-title::after {
   content: '';
   position: absolute;
-  bottom: -var(--space-sm);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 3px;
+  left: 0;
+  right: 0;
+  bottom: 0; /* draw directly under the text */
+  width: 100%;
+  height: 4px;
   background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
   border-radius: var(--radius-sm);
 }
@@ -212,11 +269,18 @@ section {
   top: 0;
   left: 0;
   right: 0;
+  /* Respect safe area insets on mobile (iOS) */
+  padding-top: env(safe-area-inset-top);
   background: rgba(26, 26, 26, 0.95);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-color);
   z-index: var(--z-sticky);
   transition: all var(--transition-normal);
+}
+
+/* Global main padding removed so homepage isn't pushed down; subpages use .page-main */
+main {
+  padding-top: 0;
 }
 
 /* Scrolled header state with enhanced styling */
@@ -233,10 +297,18 @@ section {
 .nav-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 var(--space-lg);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  padding: 0 var(--space-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Ensure brand doesn't grow and nav can take remaining space */
+.nav-brand {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-right: var(--space-md);
 }
 
 /* Logo styling with icon and text */
@@ -251,14 +323,15 @@ section {
   gap: var(--space-sm);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.5rem;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
   color: var(--text-primary);
   text-decoration: none;
+  white-space: nowrap; /* keep brand on a single line */
 }
 
 .logo-icon {
-  width: 50px;
-  height: 50px;
+  width: clamp(36px, 4.5vw, 50px);
+  height: clamp(36px, 4.5vw, 50px);
   object-fit: contain;
   filter: drop-shadow(0 0 10px var(--primary-color));
   animation: logoGlow 2s ease-in-out infinite alternate;
@@ -279,23 +352,40 @@ section {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  white-space: nowrap; /* prevent wrapping of brand text */
 }
 
 /* Navigation menu styling */
 .nav-menu {
   display: flex;
-  gap: var(--space-xl);
+  flex: 1 1 auto; /* allow nav to take remaining horizontal space */
+  gap: clamp(0.5rem, 1vw, 1.2rem); /* reduce gap so items fit better */
   align-items: center;
+  justify-content: flex-end; /* keep links to the right of the header */
+  overflow: hidden; /* prevent wrapping into multiple lines */
+  -webkit-overflow-scrolling: touch;
+  flex-wrap: nowrap;       /* keep all links on one line on desktop */
+  min-width: 0;            /* allow shrinking */
+}
+
+/* Subtle scrollbar for overflow when very tight */
+.nav-menu::-webkit-scrollbar {
+  height: 6px;
+}
+.nav-menu::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
 }
 
 .nav-link {
   color: var(--text-secondary);
   font-weight: 500;
-  font-size: 1rem;
-  padding: var(--space-sm) var(--space-md);
+  font-size: clamp(0.85rem, 1.6vw, 1rem);
+  padding: clamp(0.35rem, 0.6vw, var(--space-sm)) clamp(0.6rem, 1.2vw, var(--space-md));
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
   position: relative;
+  white-space: nowrap;     /* avoid breaking e.g., "Join Server" */
 }
 
 .nav-link:hover {
@@ -325,7 +415,7 @@ section {
   display: none;
   flex-direction: column;
   cursor: pointer;
-  gap: 4px;
+  gap: 6px; /* slightly larger for touch */
 }
 
 .bar {
@@ -360,7 +450,7 @@ section {
 
 /* Hero section with banner background and full viewport height */
 .hero {
-  min-height: 100vh;
+  min-height: 85vh; /* leave space for header on small screens */
   display: flex;
   align-items: center;
   position: relative;
@@ -414,13 +504,24 @@ section {
 .hero-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 var(--space-lg);
+  padding: 0 var(--space-md);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-4xl);
+  gap: var(--space-3xl);
   align-items: center;
   position: relative;
   z-index: 3;
+}
+
+/* Reduce top spacing before the feature boxes under "Browse Topics" */
+.wiki-browse {
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-2xl); /* tighter space below the cards */
+}
+
+/* Pull the cards closer to the heading/subtitle on the wiki page */
+.wiki-browse .section-header {
+  margin-bottom: var(--space-xl);
 }
 
 /* Hero content styling */
@@ -473,7 +574,7 @@ section {
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
   width: 100%;
-  max-width: 415px;
+  max-width: 520px; /* allow more room on tablets */
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -548,7 +649,7 @@ section {
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-md) var(--space-xl);
-  border: none;
+  border: 1px solid rgba(255,255,255,0.12);
   border-radius: var(--radius-lg);
   font-family: var(--font-primary);
   font-size: 1.1rem;
@@ -562,25 +663,25 @@ section {
 
 /* Primary button styling */
 .btn-primary {
-  background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+  background: linear-gradient(135deg, rgba(255,107,53,0.9), rgba(243,156,18,0.9));
   color: var(--text-primary);
-  box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+  box-shadow: 0 6px 18px rgba(255, 107, 53, 0.35);
 }
 
 .btn-primary:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+  box-shadow: 0 10px 28px rgba(255, 107, 53, 0.45);
 }
 
 /* Secondary button styling */
 .btn-secondary {
   background: transparent;
   color: var(--text-primary);
-  border: 2px solid var(--primary-color);
+  border: 1px solid rgba(255,107,53,0.6);
 }
 
 .btn-secondary:hover {
-  background: var(--primary-color);
+  background: rgba(255,107,53,0.15);
   transform: translateY(-3px);
   box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
 }
@@ -626,7 +727,7 @@ section {
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
   width: 100%;
-  max-width: 415px;
+  max-width: clamp(340px, 92vw, 520px);
 }
 
 .ip-box {
@@ -634,6 +735,7 @@ section {
   align-items: center;
   width: 100%;
   gap: var(--space-sm);
+  flex-wrap: wrap;
 }
 
 .ip-label {
@@ -650,6 +752,39 @@ section {
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+  cursor: text;
+}
+
+/* Prettier inline IP chip inside join steps and paragraphs */
+.step-content .ip-address,
+p .ip-address {
+  display: inline-block;
+  background: rgba(255, 107, 53, 0.10);
+  border-color: rgba(255, 107, 53, 0.35);
+  color: var(--primary-color);
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 10px rgba(255, 107, 53, 0.12);
+  /* Slightly lower the chip to tighten the space above it */
+  vertical-align: -2px;
+}
+
+/* In wiki cards, show the inline IP chip on its own line with a small top gap */
+.wiki-card p .ip-address {
+  display: block;              /* start on its own line */
+  width: max-content;          /* keep the chip hugging its text */
+  margin-top: var(--space-sm); /* small gap from the paragraph above */
+}
+
+.ip-address::selection {
+  background: rgba(255, 107, 53, 0.25);
+  color: #fff;
 }
 
 .copy-btn {
@@ -661,11 +796,68 @@ section {
   cursor: pointer;
   font-size: 1.1rem;
   transition: all var(--transition-fast);
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .copy-btn:hover {
   background: var(--accent-color);
   transform: scale(1.1);
+}
+
+/* Copy feedback state */
+.copy-btn.copied::after {
+  content: 'Copied!';
+  position: absolute;
+  top: -1.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Wiki content card wrapper for subpages */
+.wiki-card,
+/* Auto-cardify wiki <article> blocks so subpages don't need extra markup */
+.page-main > article {
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  padding: var(--space-2xl);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: all var(--transition-normal);
+  margin-top: var(--space-2xl); /* push box down from header area */
+}
+
+/* Ensure the first wiki card on subpages clears the fixed header fully
+   by applying header-aware margin to the BOX itself (not just inner text). */
+.page-main .breadcrumbs + .wiki-card,
+.page-main .breadcrumbs + article {
+  /* Use the dynamic header height plus a small buffer (reduced for a tighter layout) */
+  margin-top: calc(var(--header-offset) + var(--space-xs));
+}
+
+.wiki-card:hover,
+.page-main > article:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px var(--shadow-medium);
+  border-color: var(--primary-color);
+}
+
+/* Tighter heading spacing inside wiki cards */
+.wiki-card h3 {
+  margin-bottom: var(--space-sm);
+}
+
+/* Subtle inline note style in wiki cards */
+.wiki-note {
+  display: inline-block;
+  color: var(--text-muted);
+  font-size: 0.95rem;
 }
 
 /* Hero visual section */
@@ -680,7 +872,8 @@ section {
 /* Server logo display */
 .server-logo-display {
   width: 100%;
-  height: 100%;
+  max-width: 420px;
+  aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -751,23 +944,27 @@ section {
 
 /* Features grid layout */
 .features-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: var(--space-xl);
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(var(--space-md), 2.5vw, var(--space-xl));
   position: relative;
   z-index: 2;
+  justify-content: center; /* centers the last row */
+  align-items: stretch;
 }
 
 /* Feature card styling */
 .feature-card {
-  background: var(--bg-card);
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
   padding: var(--space-2xl);
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(255,255,255,0.1);
   text-align: center;
   transition: all var(--transition-normal);
   position: relative;
   overflow: hidden;
+  flex: 1 1 260px;        /* responsive base width */
+  min-width: 260px;       /* ensures reasonable minimum */
 }
 
 .feature-card::before {
@@ -862,16 +1059,16 @@ section {
 /* Info grid layout */
 .info-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: var(--space-xl);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: clamp(var(--space-md), 2.5vw, var(--space-xl));
 }
 
 /* Info card styling */
 .info-card {
-  background: var(--bg-card);
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
   padding: var(--space-2xl);
   border-radius: var(--radius-xl);
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(255,255,255,0.1);
   transition: all var(--transition-normal);
 }
 
@@ -1347,13 +1544,14 @@ section {
 
 /* ===== RESPONSIVE DESIGN ===== */
 
-/* Tablet styles (768px and below) */
-@media (max-width: 768px) {
+/* Tablet styles (992px and below) */
+@media (max-width: 992px) {
   /* Hero section mobile styles */
   .hero-container {
     grid-template-columns: 1fr;
     gap: var(--space-2xl);
     text-align: center;
+    padding-top: calc(var(--space-2xl) + env(safe-area-inset-top));
   }
   
   .hero-visual {
@@ -1369,8 +1567,8 @@ section {
   }
   
   .server-logo-display {
-    width: 150px;
-    height: 150px;
+    width: 180px;
+    height: 180px;
   }
   
   .hero-banner {
@@ -1380,7 +1578,8 @@ section {
   /* Navigation mobile styles */
   .nav-menu {
     position: fixed;
-    top: 70px; /* Adjust based on your header height */
+    /* Position dropdown directly below the actual header height */
+    top: calc(var(--header-offset) + env(safe-area-inset-top));
     left: 0;
     right: 0;
     background: rgba(26, 26, 26, 0.98);
@@ -1388,12 +1587,16 @@ section {
     border-top: 1px solid var(--border-color);
     border-bottom: 1px solid var(--border-color);
     flex-direction: column;
-    padding: var(--space-xl);
+    padding: calc(var(--space-lg) + env(safe-area-inset-top)) var(--space-xl) calc(var(--space-xl) + env(safe-area-inset-bottom));
     gap: var(--space-lg);
     transform: translateY(-150%);
     transition: transform var(--transition-normal);
     z-index: var(--z-dropdown);
     box-shadow: 0 4px 20px var(--shadow-medium);
+    max-height: calc(100vh - var(--header-offset) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   
   .nav-menu.active {
@@ -1435,9 +1638,9 @@ section {
     height: 150px;
   }
   
-  /* Features grid mobile */
-  .features-grid {
-    grid-template-columns: 1fr;
+  /* Features grid mobile (flexbox) */
+  .features-grid .feature-card {
+    flex: 1 1 100%;
   }
   
   /* Info grid mobile */
@@ -1489,8 +1692,25 @@ section {
   
   .btn {
     width: 100%;
-    max-width: 300px;
+    max-width: 320px;
     justify-content: center;
+  }
+}
+
+/* iPad / medium screens (<= 1200px) subtle spacing & nav tweaks */
+@media (max-width: 1200px) and (min-width: 993px) {
+  .nav-menu {
+    gap: clamp(0.4rem, 0.8vw, 0.9rem);
+  }
+  .logo {
+    gap: var(--space-xs);
+  }
+  .feature-card {
+    padding: var(--space-xl) var(--space-xl);
+  }
+  .container {
+    padding-left: clamp(var(--space-sm), 2vw, var(--space-lg));
+    padding-right: clamp(var(--space-sm), 2vw, var(--space-lg));
   }
 }
 
@@ -1529,6 +1749,102 @@ section {
   /* Step padding adjustment */
   .step {
     padding: var(--space-lg);
+  }
+}
+
+/* Very small phones (360px and below) - ensure readability */
+@media (max-width: 360px) {
+  :root {
+    --space-sm: 0.4rem;
+    --space-md: 0.8rem;
+    --space-lg: 1.2rem;
+  }
+
+  .hero-title {
+    font-size: 1.6rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.95rem;
+  }
+}
+
+/* Very large screens - enhance spacing and max widths */
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1500px;
+  }
+
+  :root {
+    --space-4xl: 8rem;
+  }
+}
+
+/* ===== WIKI LAYOUT ===== */
+.wiki-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--space-2xl);
+}
+
+.wiki-sidebar {
+  position: sticky;
+  top: calc(var(--header-offset) + var(--space-md));
+  align-self: start;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl);
+}
+
+.wiki-sidebar h3 {
+  margin-bottom: var(--space-md);
+}
+
+.wiki-nav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.wiki-nav a {
+  color: var(--text-secondary);
+  padding: .5rem .75rem;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+.wiki-nav a:hover,
+.wiki-nav a.active {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.wiki-content {
+  min-width: 0;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  font-size: .95rem;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-lg);
+}
+
+.breadcrumbs a {
+  color: var(--text-accent);
+}
+
+@media (max-width: 992px) {
+  .wiki-layout {
+    grid-template-columns: 1fr;
+  }
+  .wiki-sidebar {
+    position: static;
+    order: -1;
   }
 }
 

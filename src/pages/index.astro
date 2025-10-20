@@ -57,7 +57,7 @@ export const metadata = {
   <head>
     <!-- Essential meta tags for responsive design and SEO -->
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="generator" content={Astro.generator}>
     <title>{metadata.title}</title>
     <meta name="description" content={metadata.description}>
@@ -85,9 +85,9 @@ export const metadata = {
     <link rel="icon" type="image/png" sizes="16x16" href="/logo.png">
 
     <!-- Google Fonts for modern typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Main stylesheet -->
     <link rel="stylesheet" type="text/css" href="/styles/main.css" />
@@ -96,7 +96,7 @@ export const metadata = {
   <body>
     <!-- Navigation Header -->
     <header class="header">
-      <nav class="nav">
+  <nav class="nav" role="navigation" aria-label="Main Navigation">
         <div class="nav-container">
           <!-- Logo and server name -->
           <div class="nav-brand">
@@ -107,16 +107,19 @@ export const metadata = {
           </div>
           
           <!-- Navigation menu -->
-          <div class="nav-menu" id="nav-menu">
+          <div class="nav-menu" id="nav-menu" role="menubar">
             <a href="#home" class="nav-link">Home</a>
             <a href="#features" class="nav-link">Features</a>
             <a href="#rules" class="nav-link">Rules</a>
             <a href="#community" class="nav-link">Community</a>
             <a href="#join" class="nav-link">Join Server</a>
+            <!-- New shortcuts -->
+            <a href="/wiki" class="nav-link">Wiki</a>
+            <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer">Shop</a>
           </div>
 
           <!-- Mobile menu toggle -->
-          <div class="nav-toggle" id="nav-toggle">
+          <div class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation" role="button" tabindex="0">
             <span class="bar"></span>
             <span class="bar"></span>
             <span class="bar"></span>
@@ -150,16 +153,18 @@ export const metadata = {
     <Footer serverStatus={serverStatus} />
 
     <!-- JavaScript for interactive functionality -->
-    <script define:vars={{ serverIP: serverConfig.serverIP, serverPort: serverConfig.serverPort }}>
+    <script define:vars={{ serverIP: serverConfig.serverIP, serverPort: serverConfig.serverPort, javaPort: serverConfig.javaPort, bedrockPort: serverConfig.bedrockPort }}>
       // Make server config available to client-side JavaScript
       window.serverConfig = {
         serverIP: serverIP,
-        serverPort: serverPort
+        serverPort: serverPort,
+        javaPort: javaPort,
+        bedrockPort: bedrockPort
       };
     </script>
     
     <!-- Load main JavaScript file -->
-    <script src="/src/scripts/main.js"></script>
+  <script src="/src/scripts/main.js" defer></script>
     
     <!-- Client-side navigation handler -->
     <Navigation />

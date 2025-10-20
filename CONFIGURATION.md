@@ -15,7 +15,7 @@ export const serverConfig = {
   version: "1.20.4",                    // Minecraft version
   maxPlayers: 50,                       // Maximum players
   serverIP: "mangosmp.org",             // Server IP address
-  serverPort: 25565,                    // Server port
+  serverPort: 19132,                    // Server port
   // ... more settings
 };
 ```

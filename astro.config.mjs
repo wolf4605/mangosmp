@@ -13,6 +13,10 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  // Disable the Astro Dev Toolbar across this project
+  devToolbar: {
+    enabled: false,
+  },
   // Site configuration for SEO and social sharing
   site: "https://mangosmp.org",
   

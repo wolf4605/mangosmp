@@ -27,7 +27,7 @@ import { serverConfig, getServerAddress } from '../config/server';
           <div class="step-number">1</div>
           <div class="step-content">
             <h3>Copy Server IP</h3>
-            <p>Copy the server IP address: <code>{getServerAddress()}</code></p>
+            <p>Copy the server IP address: <code class="ip-address">{getServerAddress()}</code></p>
           </div>
         </div>
         
@@ -50,9 +50,9 @@ import { serverConfig, getServerAddress } from '../config/server';
       </div>
       
       <div class="join-buttons">
-        <button class="btn btn-primary btn-large" onclick="copyToClipboard('{getServerAddress()}')">
+        <button class="btn btn-primary btn-large copy-btn" onclick="copyTextWithTooltip(this, 'mangosmp.org')">
           <span class="btn-icon">
-            <img src="/icons/copy.png" alt="Copy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+            <img src="/icons/copy.svg" alt="Copy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
             <span class="btn-icon-fallback" style="display: none;">📋</span>
           </span>
           Copy Server IP

@@ -16,8 +16,12 @@ export const serverConfig = {
   name: "Mango SMP",
   version: "1.20.4",
   maxPlayers: 50,
-  serverIP: "mangosmp.org", // Updated to use the provided IP
-  serverPort: 25565, // Default Minecraft port
+  serverIP: "mangosmp.org", // Server hostname
+  // Protocol-specific ports
+  javaPort: 25565,    // Default Java Edition port
+  bedrockPort: 19132, // Default Bedrock Edition port
+  // Back-compat single port used in UI (keep Bedrock visible to players)
+  serverPort: 19132,
   
   
   // Community and social links
@@ -80,7 +84,7 @@ export const serverConfig = {
   technicalDetails: {
     gameMode: "Survival",
     difficulty: "Normal",
-    pvp: "Enabled (with rules)",
+    pvp: "Toggleable",
     crossplay: "Enabled",
     plugins: [
       "WorldGuard",
@@ -91,6 +95,9 @@ export const serverConfig = {
       "GeyserMC"
     ] // Note: This is a static list for display - not fetched from API
   },
+  
+  // Status/cache preferences (ms)
+  statusUpdateInterval: 60000,
   
 };
 
@@ -113,4 +120,10 @@ export function getServerAddress(): string {
 }
 export function getServerPort(): string {
     return `${serverConfig.serverPort}`
+}
+export function getJavaPort(): number {
+  return serverConfig.javaPort;
+}
+export function getBedrockPort(): number {
+  return serverConfig.bedrockPort;
 }

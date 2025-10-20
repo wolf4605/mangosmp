@@ -10,7 +10,7 @@
  * @version 1.0.0
  */
 
-import { serverConfig, getServerAddress, getServerPort, type ServerStatus } from '../config/server';
+import { serverConfig, getServerAddress, getServerPort, getJavaPort, getBedrockPort, type ServerStatus } from '../config/server';
 import { getStatusText, getStatusIndicatorClass } from '../utils/serverStatus';
 
 interface Props {
@@ -23,7 +23,7 @@ const { serverStatus } = Astro.props;
 <!-- Hero Section -->
 <section id="home" class="hero">
   <div class="hero-background">
-    <img src="/banner.webp" alt="Mango SMP Banner" class="hero-banner">
+    <img src="/banner.webp" alt="Mango SMP Banner" class="hero-banner" loading="eager" decoding="async">
   </div>
   <div class="hero-container">
     <div class="hero-content">
@@ -55,7 +55,7 @@ const { serverStatus } = Astro.props;
       <div class="hero-buttons">
         <a href="#join" class="btn btn-primary">
           <span class="btn-icon">
-            <img src="/icons/join.png" alt="Join" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+            <img src="/icons/join.svg" alt="Join" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
             <span class="btn-icon-fallback" style="display: none;">🎮</span>
           </span>
           Join Server
@@ -73,15 +73,22 @@ const { serverStatus } = Astro.props;
       <div class="server-ip">
         <div class="ip-box">   
           <span class="ip-label">Java/Bedrock IP:</span>
-          <code class="ip-address" id="server-ip">{getServerAddress()}</code>
-          <button class="copy-btn" onclick="copyToClipboard('{getServerAddress()}')" title="Copy IP">
+          <code class="ip-address" id="server-ip-address">{getServerAddress()}</code>
+          <button class="copy-btn" onclick="copyTextWithTooltip(this, 'mangosmp.org')" title="Copy IP">
             📋
           </button>
         </div>
         <div class="ip-box">
-          <span class="ip-label">Port:</span>
-          <code class="ip-address" id="server-ip">{getServerPort()}</code>
-          <button class="copy-btn" onclick="copyToClipboard('{getServerAddress()}')" title="Copy IP">
+          <span class="ip-label">Java Port:</span>
+          <code class="ip-address" id="server-port-java">{getJavaPort()}</code>
+          <button class="copy-btn" onclick={`copyTextWithTooltip(this, '${getJavaPort()}')`} title="Copy Java Port">
+            📋
+          </button>
+        </div>
+        <div class="ip-box">
+          <span class="ip-label">Bedrock Port:</span>
+          <code class="ip-address" id="server-port-bedrock">{getBedrockPort()}</code>
+          <button class="copy-btn" onclick={`copyTextWithTooltip(this, '${getBedrockPort()}')`} title="Copy Bedrock Port">
             📋
           </button>
         </div>
@@ -91,7 +98,7 @@ const { serverStatus } = Astro.props;
     <!-- Hero visual element -->
     <div class="hero-visual">
       <div class="server-logo-display">
-        <img src="/MC_Play_together.png" alt="Mango SMP Play Together" class="hero-logo triangle-logo">
+  <img src="/MC_Play_together.png" alt="Mango SMP Play Together" class="hero-logo triangle-logo" loading="lazy" decoding="async">
       </div>
     </div>
   </div>

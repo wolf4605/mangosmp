@@ -77,30 +77,45 @@ window.addEventListener('scroll', function() {
 });
 
 /**
+ * Dynamically set CSS header offset so content clears the fixed top bar at all sizes
+ */
+function updateHeaderOffsetVar() {
+  const header = document.querySelector('.header');
+  const root = document.documentElement;
+  if (!header || !root) return;
+  // Add a small extra margin to account for shadows and safe-area
+  const offset = Math.ceil(header.getBoundingClientRect().height + 16);
+  root.style.setProperty('--header-offset', offset + 'px');
+}
+
+window.addEventListener('DOMContentLoaded', updateHeaderOffsetVar);
+window.addEventListener('resize', () => {
+  // debounce resize for performance
+  clearTimeout(window.__hdrRaf);
+  window.__hdrRaf = setTimeout(updateHeaderOffsetVar, 100);
+});
+// recalc after fonts and images are loaded and on orientation change
+window.addEventListener('load', updateHeaderOffsetVar);
+window.addEventListener('orientationchange', () => setTimeout(updateHeaderOffsetVar, 100));
+
+/**
  * Fetch real Minecraft Java Edition server status with multiple API fallbacks
  * Tries multiple APIs for better accuracy and reliability
  */
 async function loadServerStatus() {
   const serverIP = window.serverConfig?.serverIP || 'mangosmp.org';
-  const serverPort = window.serverConfig?.serverPort || 25565;
+  const javaPort = window.serverConfig?.javaPort || 25565;
+  const bedrockPort = window.serverConfig?.bedrockPort || 19132;
   
-  // List of APIs to try in order
+  // Prefer Java APIs (more consistent), then fall back to Bedrock-compatible endpoints
   const apis = [
-    {
-      name: 'MCAPI.us',
-      url: `https://mcapi.us/server/status?ip=${serverIP}&port=${serverPort}`,
-      timeout: 8000
-    },
-    {
-      name: 'MCSrvStat',
-      url: `https://api.mcsrvstat.us/2/${serverIP}:${serverPort}`,
-      timeout: 8000
-    },
-    {
-      name: 'MCStatus',
-      url: `https://api.mcstatus.io/v2/status/java/${serverIP}:${serverPort}`,
-      timeout: 8000
-    }
+    // Java endpoints
+    { name: 'MCStatus-Java', url: `https://api.mcstatus.io/v2/status/java/${serverIP}:${javaPort}`, timeout: 8000, kind: 'java' },
+    { name: 'MCSrvStat-Java', url: `https://api.mcsrvstat.us/2/${serverIP}:${javaPort}`, timeout: 8000, kind: 'java' },
+    { name: 'MCAPI.us-Java', url: `https://mcapi.us/server/status?ip=${serverIP}&port=${javaPort}`, timeout: 8000, kind: 'java' },
+    // Bedrock endpoints (formats differ)
+    { name: 'MCStatus-Bedrock', url: `https://api.mcstatus.io/v2/status/bedrock/${serverIP}:${bedrockPort}`, timeout: 8000, kind: 'bedrock' },
+    { name: 'MCSrvStat-Bedrock', url: `https://api.mcsrvstat.us/bedrock/2/${serverIP}:${bedrockPort}`, timeout: 8000, kind: 'bedrock' }
   ];
 
   // Try each API until one succeeds
@@ -131,7 +146,7 @@ async function loadServerStatus() {
       console.log(`${api.name} API response:`, data);
       
       // Parse the response based on API format
-      const status = parseAPIResponse(data, api.name);
+  const status = parseAPIResponse(data, api.name);
       if (status) {
         console.log(`Successfully got status from ${api.name}`);
         updateServerStatusDisplay(status);
@@ -157,7 +172,7 @@ function parseAPIResponse(data, apiName) {
     let status = null;
     
     switch (apiName) {
-      case 'MCAPI.us':
+      case 'MCAPI.us-Java':
         if (data.online) {
           status = {
             online: true,
@@ -171,7 +186,7 @@ function parseAPIResponse(data, apiName) {
         }
         break;
         
-      case 'MCSrvStat':
+      case 'MCSrvStat-Java':
         if (data.online) {
           status = {
             online: true,
@@ -185,7 +200,7 @@ function parseAPIResponse(data, apiName) {
         }
         break;
         
-      case 'MCStatus':
+      case 'MCStatus-Java':
         if (data.online) {
           status = {
             online: true,
@@ -195,6 +210,35 @@ function parseAPIResponse(data, apiName) {
             },
             version: data.version?.name || '1.20.4',
             latency: data.round_trip_latency ? Math.round(data.round_trip_latency) : undefined
+          };
+        }
+        break;
+
+      // Bedrock responses
+      case 'MCStatus-Bedrock':
+        if (data.online) {
+          status = {
+            online: true,
+            players: {
+              online: data.players?.online || 0,
+              max: data.players?.max || 50
+            },
+            version: data.version?.name || data.version?.brand || 'Bedrock',
+            latency: data.round_trip_latency ? Math.round(data.round_trip_latency) : undefined
+          };
+        }
+        break;
+
+      case 'MCSrvStat-Bedrock':
+        if (data.online) {
+          status = {
+            online: true,
+            players: {
+              online: data.players?.online || 0,
+              max: data.players?.max || 50
+            },
+            version: data.version || 'Bedrock',
+            latency: data.debug?.ping ? Math.round(data.debug.ping) : undefined
           };
         }
         break;
@@ -307,3 +351,49 @@ function updateServerDetails(status) {
 document.addEventListener('DOMContentLoaded', function() {
   loadServerStatus();
 });
+
+/**
+ * Copy arbitrary text to clipboard and show a brief tooltip on the trigger element
+ * @param {HTMLElement} el - The element that was clicked
+ * @param {string} text - The text to copy
+ */
+function copyTextWithTooltip(el, text) {
+  const doFallback = () => {
+    try {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+    } catch (e) {
+      console.error('Copy fallback failed', e);
+    }
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (el) {
+        el.classList.add('copied');
+        setTimeout(() => el.classList.remove('copied'), 1200);
+      }
+    }).catch(() => {
+      doFallback();
+      if (el) {
+        el.classList.add('copied');
+        setTimeout(() => el.classList.remove('copied'), 1200);
+      }
+    });
+  } else {
+    doFallback();
+    if (el) {
+      el.classList.add('copied');
+      setTimeout(() => el.classList.remove('copied'), 1200);
+    }
+  }
+}
+
+// Expose helpers globally for inline handlers on both module and non-module pages
+// (wiki pages load this as a module, so attach to window explicitly)
+window.copyTextWithTooltip = copyTextWithTooltip;
+window.copyToClipboard = window.copyToClipboard || copyToClipboard;

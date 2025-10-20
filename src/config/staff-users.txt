@@ -1,0 +1,12 @@
+@roles: ["Founder","Development Access","Admin","Moderator","Helper"]
+
+# Role permissions (Founder is implicit superuser and not editable here)
+[ Role: "Admin"  permissions: ["admin.access","wiki.view","wiki.create","wiki.edit","wiki.delete","users.view","users.add","users.remove","users.editRoles","roles.view","roles.editPermissions","roles.create","roles.delete"] ]
+[ Role: "Moderator"  permissions: ["admin.access","wiki.view","wiki.edit"] ]
+[ Role: "Helper"  permissions: ["wiki.view"] ]
+[ Role: "Development Access"  permissions: ["wiki.view","wiki.create"] ]
+
+# Users are defined as blocks. Keep at least one Founder.
+[ Username: "admin"  password: "adminpassword9"  roles: ["Founder","Admin"] ]
+[ Username: "founded1"  password: "adminpassword8"  roles: ["Founder"] ]
+[ Username: "mod"    password: "modpassword3"   roles: ["Moderator"] ]
