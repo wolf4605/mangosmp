@@ -1,0 +1,45 @@
+---
+/**
+ * Rules Section Component
+ * 
+ * This component displays the server rules and guidelines
+ * in a clean, readable format.
+ * 
+ * @file src/components/Rules.astro
+ * @author Mango SMP Team
+ * @version 1.0.0
+ */
+
+import { serverConfig } from '../config/server';
+---
+
+<!-- Rules Section -->
+<section id="rules" class="rules-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Server Rules</h2>
+      <p class="section-subtitle">
+        Please read and follow these rules to ensure a positive experience for everyone
+      </p>
+    </div>
+
+    <div class="rules-container">
+      <div class="rules-list">
+        {serverConfig.rules.map((rule, index) => (
+          <div class="rule-item">
+            <span class="rule-number">{index + 1}</span>
+            <span class="rule-text">{rule}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="rules-note">
+        <h4>Important Note</h4>
+        <p>
+          Breaking any of these rules may result in warnings, temporary bans, or permanent bans.
+          Our staff reserves the right to enforce these rules at their discretion.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

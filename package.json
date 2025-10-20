@@ -1,0 +1,36 @@
+{
+  "name": "mango-smp-landing",
+  "version": "1.0.0",
+  "description": "Modern landing page for Mango SMP Minecraft server built with Astro",
+  "main": "index.js",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "astro dev",
+    "lint": "astro check",
+    "format": "prettier --write ."
+  },
+  "keywords": [
+    "minecraft",
+    "smp",
+    "server",
+    "landing-page",
+    "astro",
+    "gaming",
+    "community"
+  ],
+  "author": "Mango SMP Team",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "astro": "^5.14.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "prettier": "^3.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

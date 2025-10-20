@@ -1,0 +1,61 @@
+---
+/**
+ * Community Section Component
+ * 
+ * This component displays community links and social media
+ * connections with custom icons.
+ * 
+ * @file src/components/Community.astro
+ * @author Mango SMP Team
+ * @version 1.0.0
+ */
+
+import { serverConfig } from '../config/server';
+---
+
+<!-- Community Section -->
+<section id="community" class="community-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Join Our Community</h2>
+      <p class="section-subtitle">
+        Connect with other players, share your builds, and stay updated with server news
+      </p>
+    </div>
+    
+    <div class="community-links">
+      <a href={serverConfig.discord} class="community-link discord" target="_blank" rel="noopener noreferrer">
+        <div class="link-icon">
+          <img src="/Discord-Symbol-White.svg" alt="Discord" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div class="link-icon-fallback" style="display: none;">💬</div>
+        </div>
+        <div class="link-content">
+          <h3>Discord Server</h3>
+          <p>Chat with players, get support, and participate in community events</p>
+        </div>
+      </a>
+      
+      <a href={serverConfig.youtube} class="community-link youtube" target="_blank" rel="noopener noreferrer">
+        <div class="link-icon">
+          <img src="/icons/youtube.png" alt="YouTube" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div class="link-icon-fallback" style="display: none;">📺</div>
+        </div>
+        <div class="link-content">
+          <h3>YouTube</h3>
+          <p>Watch server highlights, tutorials, and community showcases</p>
+        </div>
+      </a>
+      
+      <a href={serverConfig.reddit} class="community-link reddit" target="_blank" rel="noopener noreferrer">
+        <div class="link-icon">
+          <img src="/icons/reddit.png" alt="Reddit" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div class="link-icon-fallback" style="display: none;">🔗</div>
+        </div>
+        <div class="link-content">
+          <h3>Reddit</h3>
+          <p>Share screenshots, discuss server updates, and connect with the community</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>

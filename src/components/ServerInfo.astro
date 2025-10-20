@@ -1,0 +1,51 @@
+---
+/**
+ * Server Information Component
+ * 
+ * This component displays server details and connection information
+ * with real-time data from the server status API.
+ * 
+ * @file src/components/ServerInfo.astro
+ * @author Mango SMP Team
+ * @version 1.0.0
+ */
+
+import { serverConfig, getServerAddress, type ServerStatus } from '../config/server';
+
+interface Props {
+  serverStatus: ServerStatus;
+}
+
+const { serverStatus } = Astro.props;
+---
+
+<!-- Server Information Section -->
+<section class="server-info">
+  <div class="container">
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>Server Details</h3>
+        <ul class="info-list">
+          <li><strong>Version:</strong> <span id="server-version">{serverStatus.version}</span></li>
+          <li><strong>Max Players:</strong> <span id="max-players">{serverStatus.players.max}</span></li>
+          <li><strong>Current Players:</strong> <span id="current-players">{serverStatus.players.online}</span></li>
+          <li><strong>Game Mode:</strong> {serverConfig.technicalDetails.gameMode}</li>
+          <li><strong>Difficulty:</strong> {serverConfig.technicalDetails.difficulty}</li>
+          <li><strong>PvP:</strong> {serverConfig.technicalDetails.pvp}</li>
+          <li><strong>Crossplay:</strong> {serverConfig.technicalDetails.crossplay}</li>
+        </ul>
+      </div>
+      
+      <div class="info-card">
+        <h3>Quick Connect</h3>
+        <div class="connect-info">
+          <p>Copy the IP address below and paste it into your Minecraft server list:</p>
+          <div class="ip-display">
+            <code>{getServerAddress()}</code>
+            <button class="copy-btn" onclick="copyToClipboard('{getServerAddress()}')">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

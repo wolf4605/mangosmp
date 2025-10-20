@@ -1,0 +1,55 @@
+---
+/**
+ * Features Section Component
+ * 
+ * This component displays the server features in a grid layout
+ * with custom Minecraft-themed icons.
+ * 
+ * @file src/components/Features.astro
+ * @author Mango SMP Team
+ * @version 1.0.0
+ */
+
+import { serverConfig } from '../config/server';
+
+// Helper function to get emoji fallbacks for feature icons
+function getFeatureEmoji(iconName: string): string {
+  const emojiMap: Record<string, string> = {
+    "MC_Survival.png": "🏗️",
+    "MC_Play_together.png": "👥",
+    "MC_Wave.png": "🛡️",
+    survival: "🏗️",
+    community: "👥",
+    protection: "🛡️",
+    performance: "⚡",
+    plugins: "🎮",
+    crossplay: "📱"
+  };
+  return emojiMap[iconName] || "⭐";
+}
+---
+
+<!-- Features Section -->
+<section id="features" class="features">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Explore Our Features</h2>
+      <p class="section-subtitle">
+        Discover what makes our server the perfect place for your Minecraft adventures
+      </p>
+    </div>
+    
+    <div class="features-grid">
+      {serverConfig.features.map((feature, index) => (
+        <div class="feature-card">
+          <div class="feature-icon">
+            <img src={`/${feature.icon}`} alt={feature.title} onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="feature-icon-fallback" style="display: none;">{getFeatureEmoji(feature.icon)}</div>
+          </div>
+          <h3 class="feature-title">{feature.title}</h3>
+          <p class="feature-description">{feature.description}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

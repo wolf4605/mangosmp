@@ -1,0 +1,70 @@
+---
+/**
+ * Join Section Component
+ * 
+ * This component displays the join instructions and connection
+ * steps for new players.
+ * 
+ * @file src/components/Join.astro
+ * @author Mango SMP Team
+ * @version 1.0.0
+ */
+
+import { serverConfig, getServerAddress } from '../config/server';
+---
+
+<!-- Join Server Section -->
+<section id="join" class="join-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="join-title">Ready to Start Your Adventure?</h2>
+      <p class="join-subtitle">
+        Join Mango SMP today and become part of our amazing community of builders and explorers!
+      </p>
+
+      <div class="join-steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h3>Copy Server IP</h3>
+            <p>Copy the server IP address: <code>{getServerAddress()}</code></p>
+          </div>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h3>Add to Server List</h3>
+            <p><strong>Java Edition:</strong> Add to multiplayer list<br>
+            <strong>Bedrock Edition:</strong> Add to server list (crossplay enabled)</p>
+          </div>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h3>Start Playing</h3>
+            <p>Connect and begin your survival journey with players from both editions!</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="join-buttons">
+        <button class="btn btn-primary btn-large" onclick="copyToClipboard('{getServerAddress()}')">
+          <span class="btn-icon">
+            <img src="/icons/copy.png" alt="Copy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+            <span class="btn-icon-fallback" style="display: none;">📋</span>
+          </span>
+          Copy Server IP
+        </button>
+        <a href={serverConfig.discord} class="btn btn-secondary btn-large" target="_blank" rel="noopener noreferrer">
+          <span class="btn-icon">
+            <img src="/Discord-Symbol-White.svg" alt="Discord" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+            <span class="btn-icon-fallback" style="display: none;">💬</span>
+          </span>
+          Join Discord
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

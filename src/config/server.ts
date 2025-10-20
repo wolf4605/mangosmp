@@ -1,0 +1,115 @@
+/**
+ * Global Server Configuration for Mango SMP
+ * 
+ * This file contains all the server-related configuration settings that can be
+ * easily modified without touching the main code files. Update these values
+ * to customize the server information, features, and community links.
+ * 
+ * @file src/config/server.ts
+ * @author Mango SMP Team
+ * @version 1.0.0
+ */
+
+// Server Information Configuration
+export const serverConfig = {
+  // Basic server details
+  name: "Mango SMP",
+  version: "1.20.4",
+  maxPlayers: 50,
+  serverIP: "mangosmp.org", // Updated to use the provided IP
+  serverPort: 25565, // Default Minecraft port
+  
+  
+  // Community and social links
+  discord: "https://discord.gg/mangosmp",
+  website: "https://mangosmp.org",
+  youtube: "https://youtube.com/@mangosmp",
+  reddit: "https://reddit.com/r/mangosmp",
+  
+  // SEO and metadata
+  description: "Join Mango SMP, the most welcoming Minecraft survival server. Build, explore, and create lasting friendships in our vibrant community.",
+  keywords: "Minecraft, SMP, Survival, Multiplayer, Server, Community, Mango SMP",
+  site: "https://mangosmp.org", // Website URL for SEO and social sharing
+  
+  // Server features configuration
+  features: [
+    {
+      icon: "MC_Survival.png",
+      title: "Survival Mode",
+      description: "Classic survival gameplay with enhanced features and quality-of-life improvements."
+    },
+    {
+      icon: "MC_Play_together.png",
+      title: "Active Community",
+      description: "Join a welcoming community of builders, explorers, and adventurers from around the world."
+    },
+    {
+      icon: "MC_Wave.png",
+      title: "Grief Protection",
+      description: "Advanced protection systems to keep your builds safe from griefers and unwanted visitors."
+    },
+    {
+      icon: "MC_Survival.png",
+      title: "High Performance",
+      description: "Optimized server with minimal lag and 99.9% uptime for the best gaming experience."
+    },
+    {
+      icon: "MC_Play_together.png",
+      title: "Custom Plugins",
+      description: "Carefully selected plugins that enhance gameplay without breaking the vanilla feel."
+    },
+    {
+      icon: "MC_Wave.png",
+      title: "Cross-Platform",
+      description: "Play on both Java Edition and Bedrock Edition with full crossplay support via GeyserMC."
+    }
+  ],
+  
+  // Server rules configuration
+  rules: [
+    "Be respectful to all players and staff members",
+    "No griefing, stealing, or destroying others' builds",
+    "No cheating, hacking, or using exploits",
+    "Keep chat appropriate and family-friendly",
+    "Follow staff instructions and decisions",
+    "Report any issues to staff members"
+  ],
+  
+  // Server technical details
+  technicalDetails: {
+    gameMode: "Survival",
+    difficulty: "Normal",
+    pvp: "Enabled (with rules)",
+    crossplay: "Enabled",
+    plugins: [
+      "WorldGuard",
+      "EssentialsX", 
+      "LuckPerms",
+      "Dynmap",
+      "CoreProtect",
+      "GeyserMC"
+    ] // Note: This is a static list for display - not fetched from API
+  },
+  
+};
+
+// Server status interface for TypeScript
+export interface ServerStatus {
+  online: boolean;
+  players: {
+    online: number;
+    max: number;
+  };
+  version: string;
+  motd: string;
+  latency?: number;
+  lastUpdated?: Date;
+}
+
+// Helper function to get full server address
+export function getServerAddress(): string {
+  return `${serverConfig.serverIP}`;
+}
+export function getServerPort(): string {
+    return `${serverConfig.serverPort}`
+}
