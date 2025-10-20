@@ -21,7 +21,7 @@ export default defineConfig({
     // Output directory for built files
     assets: "assets",
     // Enable inline stylesheets for better performance
-    inlineStylesheets: "auto"
+    inlineStylesheets: "auto",
   },
   
   // Development server configuration
