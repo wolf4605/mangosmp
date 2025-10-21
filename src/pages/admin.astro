@@ -39,8 +39,7 @@ export const metadata = {
           <div class="nav-menu" id="nav-menu" role="menubar">
             <a href="/" class="nav-link">Home</a>
             <a href="/wiki" class="nav-link">Wiki</a>
-            {/* Staff functionality temporarily disabled */}
-            {/* <a href="/staff" class="nav-link">Staff</a> */}
+            <a href="/staff" class="nav-link">Staff</a>
           </div>
           <div class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation" role="button" tabindex="0">
             <span class="bar"></span>
@@ -65,8 +64,7 @@ export const metadata = {
             <p class="section-subtitle" style="margin:0 0 var(--space-xl) 0;">Signed in as <strong>{username}</strong> — Roles: {roles.length ? roles.map((r) => (<span class="role-badge" data-role={r} style="margin-right:.35rem;">{r}</span>)) : 'None'}</p>
 
             <div style="display:flex; gap: var(--space-md); margin-bottom: var(--space-xl);">
-              {/* Staff functionality temporarily disabled */}
-              <button class="btn btn-secondary" onclick="fetch('/api/logout', {method:'POST'}).then(()=>location.href='/')">Sign out</button>
+              <button class="btn btn-secondary" onclick="fetch('/api/logout', {method:'POST'}).then(()=>location.href='/staff')">Sign out</button>
             </div>
 
             <div class="tabs" style="display:flex; gap: var(--space-md); margin-bottom: var(--space-md);">

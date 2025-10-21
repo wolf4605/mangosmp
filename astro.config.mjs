@@ -80,6 +80,5 @@ export default defineConfig({
   security: {
     // Content Security Policy
     checkOrigin: true
-  },
-  output: "server"
+  }
 });
