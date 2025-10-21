@@ -11,7 +11,8 @@
  */
 
 // Import configuration and utilities
-import { serverConfig, getServerAddress, type ServerStatus, getBedrockPort } from '../config/server';
+import { serverConfig, getServerAddress, type ServerStatus, getServerPort } from '../config/server';
+import { fetchServerStatus, getStatusText, getStatusIndicatorClass } from '../utils/serverStatus';
 
 // Import components
 import Hero from '../components/Hero.astro';
@@ -152,7 +153,7 @@ export const metadata = {
     <Footer serverStatus={serverStatus} />
 
     <!-- JavaScript for interactive functionality -->
-    <script define:vars={{ serverIP: serverConfig.serverIP, serverPort: serverConfig.serverPort, bedrockPort: serverConfig.bedrockPort }}>
+    <script define:vars={{ serverIP: serverConfig.serverIP, serverPort: serverConfig.serverPort, javaPort: serverConfig.javaPort, bedrockPort: serverConfig.bedrockPort }}>
       // Make server config available to client-side JavaScript
       window.serverConfig = {
         serverIP: serverIP,

@@ -11,20 +11,15 @@
 
 import { defineConfig } from "astro/config";
 
-// import cloudflare from "@astrojs/cloudflare";
-
-import vercel from "@astrojs/vercel";
-
 // https://astro.build/config
 export default defineConfig({
   // Disable the Astro Dev Toolbar across this project
   devToolbar: {
     enabled: false,
   },
-
   // Site configuration for SEO and social sharing
   site: "https://mangosmp.org",
-
+  
   // Build configuration for optimized production builds
   build: {
     // Output directory for built files
@@ -32,7 +27,7 @@ export default defineConfig({
     // Enable inline stylesheets for better performance
     inlineStylesheets: "auto",
   },
-
+  
   // Development server configuration
   server: {
     // Port for development server
@@ -40,9 +35,9 @@ export default defineConfig({
     // Host for development server (0.0.0.0 allows external access)
     host: true
   },
-
+  
   // Using default static output with API routes support
-
+  
   // Vite configuration for build optimizations
   vite: {
     // Build optimizations
@@ -72,7 +67,7 @@ export default defineConfig({
       }
     }
   },
-
+  
   // Image optimization settings
   image: {
     // Enable image optimization
@@ -80,13 +75,10 @@ export default defineConfig({
       entrypoint: "astro/assets/services/sharp"
     }
   },
-
+  
   // Security headers for production
   security: {
     // Content Security Policy
     checkOrigin: true
-  },
-
-  output: "server",
-  adapter: vercel(),
+  }
 });
