@@ -10,7 +10,7 @@
  * @version 1.0.0
  */
 
-import { serverConfig, getServerAddress, getServerPort, getJavaPort, getBedrockPort, type ServerStatus } from '../config/server';
+import { serverConfig, getServerAddress, getServerPort, getBedrockPort, type ServerStatus } from '../config/server';
 import { getStatusText, getStatusIndicatorClass } from '../utils/serverStatus';
 
 interface Props {
@@ -75,13 +75,6 @@ const { serverStatus } = Astro.props;
           <span class="ip-label">Java/Bedrock IP:</span>
           <code class="ip-address" id="server-ip-address">{getServerAddress()}</code>
           <button class="copy-btn" onclick="copyTextWithTooltip(this, 'mangosmp.org')" title="Copy IP">
-            📋
-          </button>
-        </div>
-        <div class="ip-box">
-          <span class="ip-label">Java Port:</span>
-          <code class="ip-address" id="server-port-java">{getJavaPort()}</code>
-          <button class="copy-btn" onclick={`copyTextWithTooltip(this, '${getJavaPort()}')`} title="Copy Java Port">
             📋
           </button>
         </div>

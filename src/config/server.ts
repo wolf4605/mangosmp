@@ -18,7 +18,6 @@ export const serverConfig = {
   maxPlayers: 50,
   serverIP: "mangosmp.org", // Server hostname
   // Protocol-specific ports
-  javaPort: 25565,    // Default Java Edition port
   bedrockPort: 19132, // Default Bedrock Edition port
   // Back-compat single port used in UI (keep Bedrock visible to players)
   serverPort: 19132,
@@ -97,7 +96,7 @@ export const serverConfig = {
   },
   
   // Status/cache preferences (ms)
-  statusUpdateInterval: 60000,
+  statusUpdateInterval: 5000,
   
 };
 
@@ -121,9 +120,7 @@ export function getServerAddress(): string {
 export function getServerPort(): string {
     return `${serverConfig.serverPort}`
 }
-export function getJavaPort(): number {
-  return serverConfig.javaPort;
-}
+
 export function getBedrockPort(): number {
   return serverConfig.bedrockPort;
 }
