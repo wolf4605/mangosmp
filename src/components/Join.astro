@@ -14,7 +14,7 @@ import { serverConfig, getServerAddress } from "../config/server";
 ---
 
 <!-- Join Server Section -->
-<section id="join" class="join-section">
+<section id="join" class="join-section animate-fade-in">
   <div class="container">
     <div class="section-header">
       <h2 class="join-title">Ready to Start Your Adventure?</h2>
@@ -24,7 +24,7 @@ import { serverConfig, getServerAddress } from "../config/server";
       </p>
 
       <div class="join-steps">
-        <div class="step">
+        <div class="step animate-slide-up" style="--delay: 60ms">
           <div class="step-number">1</div>
           <div class="step-content">
             <h3>Copy Server IP</h3>
@@ -35,7 +35,7 @@ import { serverConfig, getServerAddress } from "../config/server";
           </div>
         </div>
 
-        <div class="step">
+  <div class="step animate-slide-up" style="--delay: 120ms">
           <div class="step-number">2</div>
           <div class="step-content">
             <h3>Add to Server List</h3>
@@ -46,7 +46,7 @@ import { serverConfig, getServerAddress } from "../config/server";
           </div>
         </div>
 
-        <div class="step">
+  <div class="step animate-slide-up" style="--delay: 180ms">
           <div class="step-number">3</div>
           <div class="step-content">
             <h3>Start Playing</h3>
@@ -60,7 +60,7 @@ import { serverConfig, getServerAddress } from "../config/server";
 
       <div class="join-buttons">
         <button
-          class="btn btn-primary btn-large copy-btn"
+          class="btn btn-primary btn-large copy-btn hover-glow animate-pop"
           onclick="copyTextWithTooltip(this, 'mangosmp.org')"
         >
           <span class="btn-icon">
@@ -75,7 +75,7 @@ import { serverConfig, getServerAddress } from "../config/server";
         </button>
         <a
           href={serverConfig.discord}
-          class="btn btn-secondary btn-large"
+          class="btn btn-secondary btn-large hover-glow animate-pop"
           target="_blank"
           rel="noopener noreferrer"
         >

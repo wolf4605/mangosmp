@@ -14,7 +14,7 @@ import { serverConfig } from '../config/server';
 ---
 
 <!-- Rules Section -->
-<section id="rules" class="rules-section">
+<section id="rules" class="rules-section animate-fade-in">
   <div class="container">
     <div class="section-header">
       <h2 class="section-title">Server Rules</h2>
@@ -26,7 +26,7 @@ import { serverConfig } from '../config/server';
     <div class="rules-container">
       <div class="rules-list">
         {serverConfig.rules.map((rule, index) => (
-          <div class="rule-item">
+          <div class="rule-item animate-slide-up" style={`--delay: ${index * 70}ms`}>
             <span class="rule-number">{index + 1}</span>
             <span class="rule-text">{rule}</span>
           </div>

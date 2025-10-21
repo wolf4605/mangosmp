@@ -97,6 +97,8 @@ export const serverConfig = {
   
   // Status/cache preferences (ms)
   statusUpdateInterval: 60000,
+  // Optional external status API endpoint (not required)
+  statusAPI: "",
   
 };
 

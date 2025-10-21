@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    image: ghcr.io/wolf4605/mangosmp:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      # Set a strong secret in production
+      - AUTH_SECRET=${AUTH_SECRET:-DWAFUFHWAUDH24ku1hauwbO$"*Gb2eucb98wag92GDFUYAWV89rq2hd892JKABdcswhabfAW$*%(2q85G!Y£Vdajwhr9*"GVADv287vr&*Q"VAYUF£(&Rvabd78aVBf279g2ba9aeHa7dcb32r7BA*&"£dVa28vA"&Rvabd78aVBf279g2ba9aeHa7dcb32r7BA))"}
+    restart: unless-stopped
+    # Persist wiki page edits if you allow writes in production
+    volumes:
+      - ./src/pages/wiki:/app/src/pages/wiki

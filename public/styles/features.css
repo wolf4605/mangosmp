@@ -35,7 +35,10 @@
     flex: 1 1 260px;
     min-width: 260px;
     display: flex;
+    flex-direction: column; /* Stack icon, title, description vertically */
     align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-md);
 }
 
 .feature-card .btn-secondary {
@@ -135,5 +138,19 @@
 .feature-description {
     color: var(--text-secondary);
     line-height: 1.6;
-    font-size: 1rem
+        font-size: 1rem;
+        margin: 0;
+        /* Prevent description from bleeding across cards on certain browsers */
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 4; /* show a few lines on desktop */
+        line-clamp: 4; /* standard property */
+        -webkit-box-orient: vertical;
+}
+
+@media (max-width: 768px) {
+        .feature-description {
+            -webkit-line-clamp: 6; /* a bit more room on stacked layout */
+            line-clamp: 6;
+        }
 }

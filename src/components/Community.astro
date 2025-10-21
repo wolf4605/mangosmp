@@ -14,7 +14,7 @@ import { serverConfig } from '../config/server';
 ---
 
 <!-- Community Section -->
-<section id="community" class="community-section">
+<section id="community" class="community-section animate-fade-in">
   <div class="container">
     <div class="section-header">
       <h2 class="section-title">Join Our Community</h2>
@@ -24,7 +24,7 @@ import { serverConfig } from '../config/server';
     </div>
     
     <div class="community-links">
-      <a href={serverConfig.discord} class="community-link discord" target="_blank" rel="noopener noreferrer">
+      <a href={serverConfig.discord} class="community-link discord animate-slide-up hover-float" style="--delay: 60ms" target="_blank" rel="noopener noreferrer">
         <div class="link-icon">
           <img src="/icons/Discord-Symbol-White.svg" alt="Discord" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <div class="link-icon-fallback" style="display: none;">💬</div>
@@ -35,7 +35,7 @@ import { serverConfig } from '../config/server';
         </div>
       </a>
       
-      <a href={serverConfig.tiktok} class="community-link tiktok" target="_blank" rel="noopener noreferrer">
+  <a href={serverConfig.tiktok} class="community-link tiktok animate-slide-up hover-float" style="--delay: 120ms" target="_blank" rel="noopener noreferrer">
         <div class="link-icon">
           <img src="/icons/tiktok_logo.png" alt="YouTube" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <div class="link-icon-fallback" style="display: none;">📺</div>
@@ -46,7 +46,7 @@ import { serverConfig } from '../config/server';
         </div>
       </a>
       
-      <a href={serverConfig.reddit} class="community-link reddit" target="_blank" rel="noopener noreferrer">
+  <a href={serverConfig.reddit} class="community-link reddit animate-slide-up hover-float" style="--delay: 180ms" target="_blank" rel="noopener noreferrer">
         <div class="link-icon">
           <img src="/icons/Reddit_Icon.svg" alt="Reddit" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <div class="link-icon-fallback" style="display: none;">🔗</div>
