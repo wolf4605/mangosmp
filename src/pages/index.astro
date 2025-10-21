@@ -12,13 +12,12 @@
 
 // Import configuration and utilities
 import { serverConfig, getServerAddress, type ServerStatus, getServerPort } from '../config/server';
-import { fetchServerStatus, getStatusText, getStatusIndicatorClass } from '../utils/serverStatus';
 
 // Import components
 import Hero from '../components/Hero.astro';
 import Features from '../components/Features.astro';
 import ServerInfo from '../components/ServerInfo.astro';
-import Navigation from '../components/Navigation.astro';
+import Nav from '../components/Nav.astro';
 import Rules from '../components/Rules.astro';
 import Community from '../components/Community.astro';
 import Join from '../components/Join.astro';
@@ -109,37 +108,7 @@ export const metadata = {
 
   <body>
     <!-- Navigation Header -->
-    <header class="header">
-  <nav class="nav" role="navigation" aria-label="Main Navigation">
-        <div class="nav-container">
-          <!-- Logo and server name -->
-          <div class="nav-brand">
-            <div class="logo">
-              <img src="/icons/logo_large.png" alt="Mango SMP Logo" class="logo-icon">
-              <span class="logo-text">{serverConfig.name}</span>
-            </div>
-          </div>
-          
-          <!-- Navigation menu -->
-          <div class="nav-menu" id="nav-menu" role="menubar">
-            <a href="#home" class="nav-link"><img src="/icons/home.svg" class="nav-bar-img">Home</a>
-            <a href="#features" class="nav-link"><img src="/icons/features.svg" class="nav-bar-img">Features</a>
-            <a href="#rules" class="nav-link"><img src="/icons/hammer.svg" class="nav-bar-img">Rules</a>
-            <a href="#community" class="nav-link"><img src="/icons/community.svg" class="nav-bar-img">Community</a>
-            <a href="#join" class="nav-link"><img src="/icons/join-alt.svg" class="nav-bar-img">Join Server</a>
-            <a href="/wiki" class="nav-link"><img src="/icons/wiki.svg" class="nav-bar-img">Wiki</a>
-            <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer"><img src="/icons/cart.svg" class="nav-bar-img">Shop</a>
-          </div>
-
-          <!-- Mobile menu toggle -->
-          <div class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation" role="button" tabindex="0">
-            <span class="bar"></span>
-            <span class="bar"></span>
-            <span class="bar"></span>
-          </div>
-        </div>
-      </nav>
-    </header>
+    <Nav currentPath={Astro.url.pathname} />
 
     <!-- Main Content -->
     <main>
@@ -179,7 +148,6 @@ export const metadata = {
     <!-- Load main JavaScript file -->
   <script src="/src/scripts/main.js" defer></script>
     
-    <!-- Client-side navigation handler -->
-    <Navigation />
+    <!-- Client-side navigation handled by Nav component -->
   </body>
 </html>

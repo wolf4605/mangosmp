@@ -1,5 +1,5 @@
 ---
-import Navigation from "../components/Navigation.astro";
+import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { serverConfig } from "../config/server";
 
@@ -50,38 +50,8 @@ const clientCfgJSON = JSON.stringify(clientCfg);
     <link rel="stylesheet" type="text/css" href="/styles/wiki.css" />
   </head>
   <body>
-    <header class="header">
-      <nav class="nav" role="navigation" aria-label="Main Navigation">
-        <div class="nav-container">
-          <div class="nav-brand">
-            <div class="logo">
-              <img
-                src="/icons/logo_large.png"
-                alt="Mango SMP Logo"
-                class="logo-icon"
-              />
-              <span class="logo-text">{serverConfig.name}</span>
-            </div>
-          </div>
-
-          <div class="nav-menu" id="nav-menu" role="menubar">
-            <a href="#home" class="nav-link"><img src="/icons/home.svg" class="nav-bar-img">Home</a>
-            <a href="#features" class="nav-link"><img src="/icons/features.svg" class="nav-bar-img">Features</a>
-            <a href="#rules" class="nav-link"><img src="/icons/hammer.svg" class="nav-bar-img">Rules</a>
-            <a href="#community" class="nav-link"><img src="/icons/community.svg" class="nav-bar-img">Community</a>
-            <a href="#join" class="nav-link"><img src="/icons/join-alt.svg" class="nav-bar-img">Join Server</a>
-            <a href="/wiki" class="nav-link"><img src="/icons/wiki.svg" class="nav-bar-img">Wiki</a>
-            <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer"><img src="/icons/cart.svg" class="nav-bar-img">Shop</a>
-          </div>
-
-          <div class="nav-toggle" id="nav-toggle">
-            <span class="bar"></span>
-            <span class="bar"></span>
-            <span class="bar"></span>
-          </div>
-        </div>
-      </nav>
-    </header>
+    <!-- Navigation Header -->
+    <Nav currentPath={Astro.url.pathname} />
 
     <main>
       <section class="hero">
@@ -187,7 +157,7 @@ const clientCfgJSON = JSON.stringify(clientCfg);
       }}
     />
 
-    <Navigation />
+
     <script is:inline>
       window.serverConfig = Object.assign(
         {},
