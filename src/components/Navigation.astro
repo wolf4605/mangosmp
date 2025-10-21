@@ -6,9 +6,18 @@
 ---
 
 <script>
-  // This script will run only on the client side
-  import { initMobileNav } from '../scripts/mobileNav';
-  document.addEventListener('DOMContentLoaded', () => {
-    initMobileNav();
-  });
+  // Run only in the client: dynamically import and init
+</script>
+
+<script client:load>
+  (async () => {
+    try {
+      const mod = await import('../scripts/mobileNav');
+      if (mod && typeof mod.initMobileNav === 'function') {
+        mod.initMobileNav();
+      }
+    } catch (err) {
+      console.error('Failed to initialize mobile navigation:', err);
+    }
+  })();
 </script>
