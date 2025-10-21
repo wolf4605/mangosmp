@@ -11,7 +11,9 @@
 
 import { defineConfig } from "astro/config";
 
-import cloudflare from "@astrojs/cloudflare";
+// import cloudflare from "@astrojs/cloudflare";
+
+import vercel from "@astrojs/vercel";
 
 // https://astro.build/config
 export default defineConfig({
@@ -86,7 +88,5 @@ export default defineConfig({
   },
 
   output: "server",
-  adapter: cloudflare({
-    imageService: "compile"
-  }),
+  adapter: vercel(),
 });

@@ -1,0 +1,7 @@
+# Staff Users (basic)
+# Format: username: password | roles: Role1, Role2
+@roles: ["Founder","Development Access","Admin","Moderator","Helper"]
+
+admin: adminpassword9 | roles: Founder, Admin
+founded1: adminpassword8 | roles: Founder
+mod: modpassword3 | roles: Moderator

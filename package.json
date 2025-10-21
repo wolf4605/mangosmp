@@ -25,6 +25,7 @@
   "type": "module",
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.10",
+    "@astrojs/vercel": "^8.2.10",
     "astro": "^5.14.6"
   },
   "devDependencies": {

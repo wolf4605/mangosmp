@@ -1,0 +1,171 @@
+---
+/**
+ * Mango SMP Landing Page
+ * 
+ * This is the main landing page for the Mango SMP Minecraft server.
+ * Now uses modular components for better maintainability.
+ * 
+ * @file src/pages/index.astro
+ * @author Mango SMP Team
+ * @version 3.0.0
+ */
+
+// Import configuration and utilities
+import { serverConfig, getServerAddress, type ServerStatus, getBedrockPort } from '../config/server';
+
+// Import components
+import Hero from '../components/Hero.astro';
+import Features from '../components/Features.astro';
+import ServerInfo from '../components/ServerInfo.astro';
+import Navigation from '../components/Navigation.astro';
+import Rules from '../components/Rules.astro';
+import Community from '../components/Community.astro';
+import Join from '../components/Join.astro';
+import Footer from '../components/Footer.astro';
+
+// Initialize with fallback status - real data will be fetched client-side
+const serverStatus: ServerStatus = {
+  online: false,
+  players: {
+    online: 0,
+    max: serverConfig.maxPlayers
+  },
+  version: serverConfig.version,
+  motd: `${serverConfig.name} - Loading...`,
+  latency: undefined,
+  lastUpdated: new Date()
+};
+
+// Page metadata for SEO and social sharing
+export const metadata = {
+  title: `${serverConfig.name} - Your Ultimate Minecraft Survival Experience`,
+  description: serverConfig.description,
+  keywords: serverConfig.keywords,
+  author: "Mango SMP Team",
+  og: {
+    title: `${serverConfig.name} - Your Ultimate Minecraft Survival Experience`,
+    description: serverConfig.description,
+    image: "/images/mango-smp-banner.jpg",
+    type: "website"
+  }
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Essential meta tags for responsive design and SEO -->
+    <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="generator" content={Astro.generator}>
+    <title>{metadata.title}</title>
+    <meta name="description" content={metadata.description}>
+    <meta name="keywords" content={metadata.keywords}>
+    <meta name="author" content={metadata.author}>
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={metadata.og.type}>
+    <meta property="og:url" content={serverConfig.site}>
+    <meta property="og:title" content={metadata.og.title}>
+    <meta property="og:description" content={metadata.og.description}>
+    <meta property="og:image" content={metadata.og.image}>
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content={serverConfig.site}>
+    <meta property="twitter:title" content={metadata.og.title}>
+    <meta property="twitter:description" content={metadata.og.description}>
+    <meta property="twitter:image" content={metadata.og.image}>
+
+    <!-- Favicon and app icons -->
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/logo.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/logo.png">
+
+    <!-- Google Fonts for modern typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" type="text/css" href="/styles/main.css" />
+  </head>
+
+  <body>
+    <!-- Navigation Header -->
+    <header class="header">
+  <nav class="nav" role="navigation" aria-label="Main Navigation">
+        <div class="nav-container">
+          <!-- Logo and server name -->
+          <div class="nav-brand">
+            <div class="logo">
+              <img src="/logo_large.png" alt="Mango SMP Logo" class="logo-icon">
+              <span class="logo-text">{serverConfig.name}</span>
+            </div>
+          </div>
+          
+          <!-- Navigation menu -->
+          <div class="nav-menu" id="nav-menu" role="menubar">
+            <a href="#home" class="nav-link">Home</a>
+            <a href="#features" class="nav-link">Features</a>
+            <a href="#rules" class="nav-link">Rules</a>
+            <a href="#community" class="nav-link">Community</a>
+            <a href="#join" class="nav-link">Join Server</a>
+            <!-- New shortcuts -->
+            <a href="/wiki" class="nav-link">Wiki</a>
+            <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer">Shop</a>
+          </div>
+
+          <!-- Mobile menu toggle -->
+          <div class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation" role="button" tabindex="0">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <!-- Use Hero component -->
+      <Hero serverStatus={serverStatus} />
+      
+      <!-- Use Features component -->
+      <Features />
+      
+      <!-- Use ServerInfo component -->
+      <ServerInfo serverStatus={serverStatus} />
+      
+      <!-- Use Rules component -->
+      <Rules />
+      
+      <!-- Use Community component -->
+      <Community />
+      
+      <!-- Use Join component -->
+      <Join />
+    </main>
+
+    <!-- Use Footer component -->
+    <Footer serverStatus={serverStatus} />
+
+    <!-- JavaScript for interactive functionality -->
+    <script define:vars={{ serverIP: serverConfig.serverIP, serverPort: serverConfig.serverPort, bedrockPort: serverConfig.bedrockPort }}>
+      // Make server config available to client-side JavaScript
+      window.serverConfig = {
+        serverIP: serverIP,
+        serverPort: serverPort,
+        javaPort: javaPort,
+        bedrockPort: bedrockPort
+      };
+    </script>
+    
+    <!-- Load main JavaScript file -->
+  <script src="/src/scripts/main.js" defer></script>
+    
+    <!-- Client-side navigation handler -->
+    <Navigation />
+  </body>
+</html>
