@@ -84,6 +84,7 @@ export default defineConfig({
   // Security headers for production
   security: {
     // Content Security Policy
-    checkOrigin: true
+    // Disable strict origin checks to allow running behind proxies and in local containers
+    checkOrigin: false
   }
 });
