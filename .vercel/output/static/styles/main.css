@@ -472,6 +472,23 @@ main {
   height: 100%;
   object-fit: cover;
   opacity: 0.3;
+  /* Move image slightly down and scale to avoid bottom gap */
+  transform: translateY(6%) scale(1.06);
+  transform-origin: center top;
+  transition: transform 280ms ease;
+}
+
+/* Slightly reduce transform on smaller screens so focal point stays visible */
+@media (max-width: 900px) {
+  .hero-banner {
+    transform: translateY(8%) scale(1.1);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-banner {
+    transform: translateY(10%) scale(1.14);
+  }
 }
 
 /* Overlay for better text readability */
