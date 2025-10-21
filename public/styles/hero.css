@@ -114,7 +114,8 @@
     width: 100%;
     max-width: 520px;
     flex-wrap: wrap;
-    justify-content: center
+    justify-content: left;
+    
 }
 
 .status-indicator {
@@ -266,7 +267,6 @@
     aspect-ratio: 1/1;
     display: flex;
     align-items: center;
-    justify-content: center;
     position: relative;
     animation: logoFloat 3s ease-in-out infinite
 }

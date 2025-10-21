@@ -1,16 +1,20 @@
 ---
 /**
  * Footer Component
- * 
+ *
  * This component contains the website footer with links,
  * server information, and branding.
- * 
+ *
  * @file src/components/Footer.astro
  * @author Mango SMP Team
  * @version 1.0.0
  */
 
-import { serverConfig, getServerAddress, type ServerStatus } from '../config/server';
+import {
+  serverConfig,
+  getServerAddress,
+  type ServerStatus,
+} from "../config/server";
 
 interface Props {
   serverStatus: ServerStatus;
@@ -25,48 +29,79 @@ const { serverStatus } = Astro.props;
     <div class="footer-content">
       <div class="footer-section">
         <div class="footer-logo">
-          <img src="/icons/logo_large.png" alt="Mango SMP Logo" class="logo-icon" loading="lazy" decoding="async">
+          <img
+            src="/icons/logo_large.png"
+            alt="Mango SMP Logo"
+            class="logo-icon"
+            loading="lazy"
+            decoding="async"
+          />
           <span class="logo-text">{serverConfig.name}</span>
         </div>
         <p class="footer-description">
           {serverConfig.description}
         </p>
       </div>
-      
+
       <div class="footer-section">
         <h4>Quick Links</h4>
         <ul class="footer-links">
-          <li><a href="#home">Home</a></li>
-          <li><a href="#features">Features</a></li>
-          <li><a href="#server-info">Server Info</a></li>
-          <li><a href="#rules">Rules</a></li>
-          <li><a href="#community">Community</a></li>
-          <li><a href="/staff">Staff Control</a></li>
+          <li><img src="/icons/home.svg" class="quick-link-img"><a href="#home">Home</a></li>
+          <li><img src="/icons/features.svg" class="quick-link-img"><a href="#features">Features</a></li>
+          <li><img src="/icons/server-info.svg" class="quick-link-img"><a href="#server-info">Server Info</a></li>
+          <li><img src="/icons/hammer.svg" class="quick-link-img"><a href="#rules">Rules</a></li>
+          <li><img src="/icons/community.svg" class="quick-link-img"><a href="#community">Community</a></li>
+          <li><img src="/icons/staff.svg" class="quick-link-img"><a href="/staff">Staff Control</a></li>
         </ul>
       </div>
-      
+
       <div class="footer-section">
         <h4>Connect</h4>
         <ul class="footer-links">
-          <li><img src="/icons/Discord-Symbol-White.svg" class="connect-img"><a href={serverConfig.discord} target="_blank" rel="noopener noreferrer">Discord</a></li>
-          <li><img src="/icons/tiktok_logo.png" class="connect-img"><a href={serverConfig.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a></li>
-          <li><img src="/icons/Reddit_Icon.svg" class="connect-img"><a href={serverConfig.reddit} target="_blank" rel="noopener noreferrer">Reddit</a></li>
+          <li>
+            <img src="/icons/Discord-Symbol-White.svg" class="connect-img" />
+            <a
+              href={serverConfig.discord}
+              target="_blank"
+              rel="noopener noreferrer">Discord</a
+            >
+          </li>
+          <li>
+            <img src="/icons/tiktok_logo.png" class="connect-img" /><a
+              href={serverConfig.tiktok}
+              target="_blank"
+              rel="noopener noreferrer">TikTok</a>
+          </li>
+          <li>
+            <img src="/icons/Reddit_Icon.svg" class="connect-img" /><a
+              href={serverConfig.reddit}
+              target="_blank"
+              rel="noopener noreferrer">Reddit</a>
+          </li>
         </ul>
       </div>
-      
+
       <div class="footer-section">
         <h4>Server Info</h4>
         <ul class="footer-links">
           <li>IP: {getServerAddress()}</li>
-          <li>Version: <span id="footer-version">{serverStatus.version}</span></li>
-          <li>Max Players: <span id="footer-max-players">{serverStatus.players.max}</span></li>
+          <li>
+            Version: <span id="footer-version">{serverStatus.version}</span>
+          </li>
+          <li>
+            Max Players: <span id="footer-max-players"
+              >{serverStatus.players.max}</span>
+          </li>
           <li>Game Mode: {serverConfig.technicalDetails.gameMode}</li>
         </ul>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <p>&copy; 2025 {serverConfig.name}. All rights reserved. Not affiliated with Mojang Studios.</p>
+      <p>
+        &copy; 2025 {serverConfig.name}. All rights reserved. Not affiliated
+        with Mojang Studios.
+      </p>
     </div>
   </div>
 </footer>

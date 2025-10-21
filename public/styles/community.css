@@ -1,1 +1,97 @@
-.community{background:var(--bg-primary)}.community-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--space-xl)}.community-link{display:flex;align-items:center;gap:var(--space-lg);padding:var(--space-2xl);background:var(--bg-card);border-radius:var(--radius-xl);border:1px solid var(--border-color);transition:all var(--transition-normal);text-decoration:none;color:inherit}.community-link:hover{transform:translateY(-10px);box-shadow:0 20px 40px var(--shadow-medium);border-color:var(--primary-color)}.link-icon{width:48px;height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative}.link-icon img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px var(--primary-color))}.link-icon img[src*="Discord-Symbol-White.svg"]{filter:drop-shadow(0 0 10px var(--primary-color)) brightness(0) invert(1)}.link-icon img[src*="Reddit_Icon.svg"]{filter:drop-shadow(0 0 10px var(--primary-color))}.link-icon-fallback{font-size:3rem;filter:drop-shadow(0 0 10px var(--primary-color))}.link-content h3{color:var(--text-primary);margin-bottom:var(--space-sm);font-size:1.3rem}.link-content p{color:var(--text-secondary);margin-bottom:0;line-height:1.5}.community-link.discord:hover{border-color:#5865F2;box-shadow:0 20px 40px rgba(88,101,242,.3)}.community-link.discord .link-icon{filter:drop-shadow(0 0 10px #5865F2)}.community-link.tiktok:hover{border-color:#FE2C55;box-shadow:0 20px 40px rgba(255,0,0,.3)}.community-link.tiktok .link-icon{filter:drop-shadow(0 0 10px #FE2C55)}.community-link.reddit:hover{border-color:#FF4500;box-shadow:0 20px 40px rgba(255,69,0,.3)}.community-link.reddit .link-icon{filter:drop-shadow(0 0 10px #FF4500)}
+.community {
+    background: var(--bg-primary)
+}
+
+.community-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-xl)
+}
+
+.community-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    padding: var(--space-2xl);
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-normal);
+    text-decoration: none;
+    color: inherit
+}
+
+.community-link:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px var(--shadow-medium);
+    border-color: var(--primary-color)
+}
+
+.link-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative
+}
+
+.link-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 10px var(--primary-color))
+}
+
+.link-icon img[src*="Discord-Symbol-White.svg"] {
+    filter: drop-shadow(0 0 10px var(--primary-color)) brightness(0) invert(1)
+}
+
+.link-icon img[src*="Reddit_Icon.svg"] {
+    filter: drop-shadow(0 0 10px var(--primary-color))
+}
+
+.link-icon-fallback {
+    font-size: 3rem;
+    filter: drop-shadow(0 0 10px var(--primary-color))
+}
+
+.link-content h3 {
+    color: var(--text-primary);
+    margin-bottom: var(--space-sm);
+    font-size: 1.3rem
+}
+
+.link-content p {
+    color: var(--text-secondary);
+    margin-bottom: 0;
+    line-height: 1.5
+}
+
+.community-link.discord:hover {
+    border-color: #5865F2;
+    box-shadow: 0 20px 40px rgba(88, 101, 242, .3)
+}
+
+.community-link.discord .link-icon {
+    filter: drop-shadow(0 0 10px #5865F2)
+}
+
+.community-link.tiktok:hover {
+    border-color: #FE2C55;
+    box-shadow: 0 20px 40px rgba(255, 0, 0, .3)
+}
+
+.community-link.tiktok .link-icon {
+    filter: drop-shadow(0 0 10px #FE2C55)
+}
+
+.community-link.reddit:hover {
+    border-color: #FF4500;
+    box-shadow: 0 20px 40px rgba(255, 69, 0, .3)
+}
+
+.community-link.reddit .link-icon {
+    filter: drop-shadow(0 0 10px #FF4500)
+}
