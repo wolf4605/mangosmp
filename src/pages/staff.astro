@@ -10,11 +10,13 @@ export const metadata = {
   title: `${serverConfig.name} • Staff Control`,
   description: `Quick tools and links for ${serverConfig.name} staff.`,
 };
+
+export const prerender = false;
 ---
 
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+  <head> 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{metadata.title}</title>
@@ -22,7 +24,21 @@ export const metadata = {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles/main.css" />
+        <link rel="stylesheet" type="text/css" href="/styles/animations.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/base.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/typography.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/community.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/features.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/footer.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/header-nav.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/hero.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/layout.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/join.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/responsive.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/rules.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/server-info.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/utilities.css" />
+    <link rel="stylesheet" type="text/css" href="/styles/wiki.css" />
   </head>
   <body>
     <header class="header">
@@ -30,7 +46,7 @@ export const metadata = {
         <div class="nav-container">
           <div class="nav-brand">
             <div class="logo">
-              <img src="/logo_large.png" alt="{serverConfig.name} Logo" class="logo-icon" />
+              <img src="/icons/logo_large.png" alt="{serverConfig.name} Logo" class="logo-icon" />
               <span class="logo-text">{serverConfig.name}</span>
             </div>
           </div>

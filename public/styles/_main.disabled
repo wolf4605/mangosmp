@@ -10,6 +10,22 @@
  */
 
 /* ===== CSS RESET & BASE STYLES ===== */
+/* This file has been split into modular stylesheets. Import order matters. */
+@import url('/styles/1-base.css');
+@import url('/styles/2-typography.css');
+@import url('/styles/3-layout.css');
+@import url('/styles/4-header-nav.css');
+@import url('/styles/5-hero.css');
+@import url('/styles/6-features.css');
+@import url('/styles/7-server-info.css');
+@import url('/styles/8-rules.css');
+@import url('/styles/9-community.css');
+@import url('/styles/10-join.css');
+@import url('/styles/11-footer.css');
+@import url('/styles/12-wiki.css');
+@import url('/styles/13-utilities.css');
+@import url('/styles/14-animations.css');
+@import url('/styles/15-responsive.css');
 
 /* Reset default browser styles for consistent appearance across browsers */
 * {

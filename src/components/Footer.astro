@@ -25,7 +25,7 @@ const { serverStatus } = Astro.props;
     <div class="footer-content">
       <div class="footer-section">
         <div class="footer-logo">
-          <img src="/logo_large.png" alt="Mango SMP Logo" class="logo-icon" loading="lazy" decoding="async">
+          <img src="/icons/logo_large.png" alt="Mango SMP Logo" class="logo-icon" loading="lazy" decoding="async">
           <span class="logo-text">{serverConfig.name}</span>
         </div>
         <p class="footer-description">
@@ -48,9 +48,9 @@ const { serverStatus } = Astro.props;
       <div class="footer-section">
         <h4>Connect</h4>
         <ul class="footer-links">
-          <li><a href={serverConfig.discord} target="_blank" rel="noopener noreferrer">Discord</a></li>
-          <li><a href={serverConfig.youtube} target="_blank" rel="noopener noreferrer">YouTube</a></li>
-          <li><a href={serverConfig.reddit} target="_blank" rel="noopener noreferrer">Reddit</a></li>
+          <li><img src="/icons/Discord-Symbol-White.svg" class="connect-img"><a href={serverConfig.discord} target="_blank" rel="noopener noreferrer">Discord</a></li>
+          <li><img src="/icons/tiktok_logo.png" class="connect-img"><a href={serverConfig.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a></li>
+          <li><img src="/icons/Reddit_Icon.svg" class="connect-img"><a href={serverConfig.reddit} target="_blank" rel="noopener noreferrer">Reddit</a></li>
         </ul>
       </div>
       

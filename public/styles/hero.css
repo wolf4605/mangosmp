@@ -1,0 +1,314 @@
+.hero {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden
+}
+
+.hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1
+}
+
+.hero-banner {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: .3
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(26, 26, 26, .8) 0%, rgba(45, 45, 45, .6) 100%);
+    z-index: 2
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: radial-gradient(circle at 20% 80%, rgba(255, 107, 53, .1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(243, 156, 18, .1) 0%, transparent 50%);
+    z-index: 1
+}
+
+.hero-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-md);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3xl);
+    align-items: center;
+    position: relative;
+    z-index: 3
+}
+
+.wiki-browse {
+    padding-top: var(--space-xl);
+    padding-bottom: var(--space-2xl)
+}
+
+.wiki-browse .section-header {
+    margin-bottom: var(--space-xl)
+}
+
+.hero-content {
+    animation: slideInLeft 1s ease-out
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900;
+    margin-bottom: var(--space-lg);
+    line-height: 1.1
+}
+
+.highlight {
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative
+}
+
+.highlight::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+    border-radius: var(--radius-sm)
+}
+
+.hero-subtitle {
+    font-size: 1.3rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-xl);
+    line-height: 1.6
+}
+
+.server-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+    padding: var(--space-md);
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    width: 100%;
+    max-width: 520px;
+    flex-wrap: wrap;
+    justify-content: center
+}
+
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+    animation: pulse 2s infinite;
+    flex-shrink: 0
+}
+
+.status-indicator.status-online {
+    background-color: var(--success-color);
+    box-shadow: 0 0 10px var(--success-color)
+}
+
+.status-indicator.status-busy {
+    background-color: var(--warning-color);
+    box-shadow: 0 0 10px var(--warning-color)
+}
+
+.status-indicator.status-full {
+    background-color: var(--info-color);
+    box-shadow: 0 0 10px var(--info-color)
+}
+
+.status-indicator.status-offline {
+    background-color: var(--text-muted);
+    box-shadow: 0 0 10px var(--text-muted);
+    animation: none
+}
+
+.status-text {
+    font-weight: 600;
+    color: var(--text-primary)
+}
+
+.status-updated {
+    font-size: .8rem;
+    color: var(--text-muted);
+    font-style: italic;
+    width: 100%;
+    margin-top: var(--space-xs)
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(39, 174, 96, .7)
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(39, 174, 96, 0)
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(39, 174, 96, 0)
+    }
+}
+
+.hero-buttons {
+    display: flex;
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+    flex-wrap: wrap
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-xl);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-primary);
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, rgba(255, 107, 53, .9), rgba(243, 156, 18, .9));
+    color: var(--text-primary);
+    box-shadow: 0 6px 18px rgba(255, 107, 53, .35)
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(255, 107, 53, .45)
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 107, 53, .6)
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 107, 53, .15);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(255, 107, 53, .3)
+}
+
+.btn-large {
+    padding: var(--space-lg) var(--space-2xl);
+    font-size: 1.2rem
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.2em;
+    height: 1.2em;
+    position: relative
+}
+
+.btn-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain
+}
+
+.btn-icon img[src*="Discord-Symbol-White.svg"] {
+    filter: brightness(0) invert(1)
+}
+
+.btn-icon-fallback {
+    font-size: 1.2em
+}
+
+.server-ip {
+  display: grid;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  width: 100%;
+  max-width: clamp(340px, 92vw, 520px);
+}
+
+.server-logo-display {
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1/1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: logoFloat 3s ease-in-out infinite
+}
+
+.hero-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 30px rgba(255, 107, 53, .5));
+    border-radius: var(--radius-lg)
+}
+
+.triangle-logo {
+    border-radius: 0;
+    transform: rotate(0deg);
+    transition: transform .3s ease
+}
+
+.triangle-logo:hover {
+    transform: rotate(5deg)
+}
+
+@keyframes logoFloat {
+
+    0%,
+    100% {
+        transform: translateY(0)
+    }
+
+    50% {
+        transform: translateY(-20px)
+    }
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(0)
+    }
+
+    50% {
+        transform: translateY(-30px) rotate(180deg)
+    }
+}
