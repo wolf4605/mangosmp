@@ -33,7 +33,23 @@
     position: relative;
     overflow: hidden;
     flex: 1 1 260px;
-    min-width: 260px
+    min-width: 260px;
+    display: flex;
+    align-items: center;
+}
+
+.feature-card .btn-secondary {
+    
+    background-color: #333;
+    border-radius: 50%;
+    justify-content: center;
+    align-content: center;
+    justify-items: center;
+    align-items: center;
+}
+
+.feature-card .btn-secondary img[src*="/icons/right-arrow.svg"] {
+    filter: invert(1);
 }
 
 .feature-card::before {
@@ -56,6 +72,10 @@
 
 .feature-card:hover::before {
     transform: scaleX(1)
+}
+
+.feature-card .feature-card-items{
+    display: grid;
 }
 
 .feature-icon {
