@@ -10,14 +10,11 @@
  */
 
 import { defineConfig } from "astro/config";
-import node from "@astrojs/node";
+import vercel from '@astrojs/vercel/serverless';
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'server',
-  adapter: node({
-    mode: 'standalone'
-  }),
+  adapter: vercel(),
   // Disable the Astro Dev Toolbar across this project
   devToolbar: {
     enabled: false,
@@ -35,8 +32,8 @@ export default defineConfig({
   
   // Development server configuration
   server: {
-    // Port for development server (respects PORT env in production)
-    port: Number(process.env.PORT) || 3000,
+    // Port for development server
+    port: 3000,
     // Host for development server (0.0.0.0 allows external access)
     host: true
   },
@@ -84,7 +81,6 @@ export default defineConfig({
   // Security headers for production
   security: {
     // Content Security Policy
-    // Disable strict origin checks to allow running behind proxies and in local containers
-    checkOrigin: false
+    checkOrigin: true
   }
 });

@@ -104,14 +104,15 @@ window.addEventListener('orientationchange', () => setTimeout(updateHeaderOffset
  */
 async function loadServerStatus() {
   const serverIP = window.serverConfig?.serverIP || 'mangosmp.org';
+  const javaPort = window.serverConfig?.javaPort || 25565;
   const bedrockPort = window.serverConfig?.bedrockPort || 19132;
   
   // Prefer Java APIs (more consistent), then fall back to Bedrock-compatible endpoints
   const apis = [
     // Java endpoints
-    { name: 'MCStatus-Java', url: `https://api.mcstatus.io/v2/status/java/${serverIP}`, timeout: 8000, kind: 'java' },
-    { name: 'MCSrvStat-Java', url: `https://api.mcsrvstat.us/2/${serverIP}`, timeout: 8000, kind: 'java' },
-    { name: 'MCAPI.us-Java', url: `https://mcapi.us/server/status?ip=${serverIP}`, timeout: 8000, kind: 'java' },
+    { name: 'MCStatus-Java', url: `https://api.mcstatus.io/v2/status/java/${serverIP}:${javaPort}`, timeout: 8000, kind: 'java' },
+    { name: 'MCSrvStat-Java', url: `https://api.mcsrvstat.us/2/${serverIP}:${javaPort}`, timeout: 8000, kind: 'java' },
+    { name: 'MCAPI.us-Java', url: `https://mcapi.us/server/status?ip=${serverIP}&port=${javaPort}`, timeout: 8000, kind: 'java' },
     // Bedrock endpoints (formats differ)
     { name: 'MCStatus-Bedrock', url: `https://api.mcstatus.io/v2/status/bedrock/${serverIP}:${bedrockPort}`, timeout: 8000, kind: 'bedrock' },
     { name: 'MCSrvStat-Bedrock', url: `https://api.mcsrvstat.us/bedrock/2/${serverIP}:${bedrockPort}`, timeout: 8000, kind: 'bedrock' }

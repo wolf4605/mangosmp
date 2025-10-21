@@ -43,53 +43,6 @@ A modern, responsive landing page for the Mango SMP Minecraft server built with 
    ```
 
 4. **Open your browser**
-## 🚢 Deployment
-
-This project is configured to run as a Node server using the Astro Node adapter. You can deploy it anywhere that can run Node or Docker.
-
-### Option A: Docker (recommended)
-
-1. Build and run locally
-   ```bash
-   docker build -t mangosmp .
-   docker run -e PORT=8080 -e AUTH_SECRET="your-strong-secret" -p 8080:8080 mangosmp
-   ```
-
-2. Or with Compose (persists wiki pages you create via Admin)
-   ```bash
-   docker compose up --build
-   ```
-
-The app listens on PORT (default 8080). Set `AUTH_SECRET` for secure admin sessions.
-
-### Option B: Node runtime (Render/Railway/Fly/Heroku)
-
-1. Install and build
-   ```bash
-   npm ci
-   npm run build
-   ```
-2. Start
-   ```bash
-   PORT=8080 AUTH_SECRET="your-strong-secret" npm start
-   ```
-
-### CI/CD
-
-- GitHub Actions workflow at `.github/workflows/ci.yml` builds the app and pushes a Docker image to GHCR: `ghcr.io/<owner>/mangosmp:latest` on pushes to main.
-- Configure your deployment platform to pull this image and run `node dist/server/entry.mjs` with `PORT` and `AUTH_SECRET` set.
-
-### Persistence note
-
-The Admin panel’s Wiki editor writes `.astro` files under `src/pages/wiki`. In Docker, mount a volume to persist edits:
-
-```
-volumes:
-  - ./src/pages/wiki:/app/src/pages/wiki
-```
-
-If deploying to a platform without a writable filesystem, you’ll need an external storage mechanism or disable on-server editing.
-
    Navigate to `http://localhost:3000` to view the landing page.
 
 ## 📁 Project Structure

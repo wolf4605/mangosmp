@@ -41,7 +41,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const setCookie = createSessionCookie(username);
-  if (!wantsJSON) return new Response(null, { status: 303, headers: { 'Set-Cookie': setCookie, Location: redirectTo || '/staff' } });
+    if (!wantsJSON) return new Response(null, { status: 303, headers: { 'Set-Cookie': setCookie, Location: redirectTo || '/admin' } });
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Set-Cookie': setCookie, 'Content-Type': 'application/json' } });
   } catch (e) {
     return new Response(JSON.stringify({ ok: false, error: 'Server error' }), { status: 500, headers: { 'Content-Type': 'application/json' } });

@@ -1,5 +1,355 @@
 ---
-// Redirect legacy /admin to the unified /staff page
-export const prerender = true;
-Astro.redirect('/staff');
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import { serverConfig } from '../config/server';
+import { getSessionUsernameFromRequest, isFounder, getUserRoles } from '../utils/auth';
+
+const username = getSessionUsernameFromRequest(Astro.request);
+const roles = username ? getUserRoles(username) : [];
+const canManageWiki = roles.includes('Founder') || roles.includes('Admin');
+
+export const metadata = {
+  title: `${serverConfig.name} • Admin Control Panel`,
+  description: `Manage wiki pages and staff users for ${serverConfig.name}.`,
+};
 ---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{metadata.title}</title>
+    <meta name="description" content={metadata.description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles/main.css" />
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav" role="navigation" aria-label="Main Navigation">
+        <div class="nav-container">
+          <div class="nav-brand">
+            <div class="logo">
+              <img src="/logo_large.png" alt="{serverConfig.name} Logo" class="logo-icon" />
+              <span class="logo-text">{serverConfig.name}</span>
+            </div>
+          </div>
+          <div class="nav-menu" id="nav-menu" role="menubar">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/wiki" class="nav-link">Wiki</a>
+            <a href="/staff" class="nav-link">Staff</a>
+          </div>
+          <div class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation" role="button" tabindex="0">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <section class="container">
+        <nav class="breadcrumbs">
+          <a href="/">Home</a>
+          <span>/</span>
+          <span>Admin</span>
+        </nav>
+
+        {username ? (
+          <article class="wiki-card">
+            <h2 class="section-title">Admin Control Panel</h2>
+            <p class="section-subtitle" style="margin:0 0 var(--space-xl) 0;">Signed in as <strong>{username}</strong> — Roles: {roles.length ? roles.map((r) => (<span class="role-badge" data-role={r} style="margin-right:.35rem;">{r}</span>)) : 'None'}</p>
+
+            <div style="display:flex; gap: var(--space-md); margin-bottom: var(--space-xl);">
+              <button class="btn btn-secondary" onclick="fetch('/api/logout', {method:'POST'}).then(()=>location.href='/staff')">Sign out</button>
+            </div>
+
+            <div class="tabs" style="display:flex; gap: var(--space-md); margin-bottom: var(--space-md);">
+              <button class="btn btn-secondary" data-tab="wiki">Wiki Manager</button>
+              <button class="btn btn-secondary" data-tab="users">User Manager</button>
+              <button class="btn btn-secondary" data-tab="roles">Roles & Permissions</button>
+            </div>
+
+            <div id="tab-wiki" style="display:block;">
+              {canManageWiki ? (
+                <div>
+                  <div style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:flex-end; margin-bottom: .75rem;">
+                    <div>
+                      <label>New page title<br><input id="new-title" placeholder="My Page" style="padding:.5rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);" /></label>
+                    </div>
+                    <div>
+                      <label>Slug<br><input id="new-slug" placeholder="my-page" style="padding:.5rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);" /></label>
+                    </div>
+                    <button class="btn btn-primary" id="btn-create">Create Page</button>
+                  </div>
+
+                  <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                    <div style="flex: 1 1 260px; min-width:260px;">
+                      <h3>Existing Pages</h3>
+                      <ul id="wiki-list" class="info-list"></ul>
+                    </div>
+                    <div style="flex: 3 1 480px; min-width:320px;">
+                      <h3 id="editor-title">Editor</h3>
+                      <textarea id="wiki-content" style="width:100%; min-height:320px; padding:.75rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);"></textarea>
+                      <div style="display:flex; gap:.5rem; margin-top:.5rem; align-items:center; flex-wrap:wrap;">
+                        <button id="btn-save" class="btn btn-primary" disabled>Save</button>
+                        <button id="btn-delete" class="btn btn-secondary" disabled>Delete</button>
+                        <label style="display:inline-flex; align-items:center; gap:.35rem; margin-left:.25rem;">
+                          <input type="checkbox" id="toggle-preview" /> Show Preview
+                        </label>
+                        <button id="btn-open" class="btn btn-secondary" disabled>Open Page</button>
+                        <span id="wiki-msg" style="color: var(--text-secondary);"></span>
+                      </div>
+                      <iframe id="wiki-preview" title="Wiki Preview" style="display:none; width:100%; height:55vh; margin-top:.75rem; border:1px solid var(--border-color); border-radius:10px; background: var(--bg-tertiary);"></iframe>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p style="color: var(--text-secondary);">You don’t have permission to manage wiki pages.</p>
+              )}
+            </div>
+
+            <div id="tab-users" style="display:none;">
+              <div id="users-panel">Loading…</div>
+            </div>
+
+            <div id="tab-roles" style="display:none;">
+              <div id="roles-panel">Loading…</div>
+            </div>
+
+            <script>
+              // Simple tabs
+              document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  const t = btn.getAttribute('data-tab');
+                  (document.getElementById('tab-wiki')).style.display = t==='wiki'?'block':'none';
+                  (document.getElementById('tab-users')).style.display = t==='users'?'block':'none';
+                  (document.getElementById('tab-roles')).style.display = t==='roles'?'block':'none';
+                });
+              });
+
+              // Users panel reuses staff users API for consistency
+              async function loadUsersPanel() {
+                const root = document.getElementById('users-panel');
+                try {
+                  const res = await fetch('/api/staff/users');
+                  const data = await res.json();
+                  if (!data.ok) { root.textContent = 'Failed to load users'; return; }
+                  let html = '<table style="width:100%; border-collapse:collapse">';
+                  html += '<thead><tr><th style="text-align:left; padding:.5rem;">User</th><th style="text-align:left; padding:.5rem;">Roles</th><th style="padding:.5rem;">Actions</th></tr></thead><tbody>';
+                  for (const u of data.users) {
+                    html += `<tr style=\"border-top:1px solid var(--border-color);\"><td style=\"padding:.5rem;\">${u.username}</td><td style=\"padding:.5rem;\">${u.roles.join(', ')}</td>`;
+                    const dis = u.username===data.me ? 'disabled' : '';
+                    html += `<td style=\"padding:.5rem;\"><button class=\"btn btn-secondary\" data-remove=\"${u.username}\" ${dis}>Remove</button></td></tr>`;
+                  }
+                  html += '</tbody></table>';
+                  root.innerHTML = html;
+                  root.querySelectorAll('button[data-remove]')?.forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                      const user = btn.getAttribute('data-remove');
+                      if (!confirm(`Remove user ${user}?`)) return;
+                      const r = await fetch('/api/staff/users', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'removeUser', username:user }) });
+                      if (r.ok) loadUsersPanel(); else alert('Failed to remove user');
+                    });
+                  });
+                } catch (e) {
+                  root.textContent = 'Failed to load users';
+                }
+              }
+              loadUsersPanel();
+
+              // Roles & Permissions UI
+              async function loadRolesPanel() {
+                const root = document.getElementById('roles-panel');
+                root.textContent = 'Loading…';
+                const res = await fetch('/api/staff/roles');
+                const data = await res.json();
+                if (!data.ok) { root.textContent = data.error || 'Failed to load'; return; }
+                const catalog = data.catalog;
+                const roles = data.roles;
+                const permsByRole = data.rolesPermissions || {};
+                let html = '';
+                // Add / Delete role controls
+                html += '<div style="display:flex; gap:.5rem; align-items:flex-end; margin-bottom:.75rem;">'
+                      + '<div><label>New Role<br><input id="new-role" placeholder="Builder" style="padding:.5rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);"></label></div>'
+                      + '<button id="btn-add-role" class="btn btn-primary">Add Role</button>'
+                      + '<span style="color:var(--text-secondary)">Founder cannot be added/removed here.</span>'
+                      + '</div>';
+        // Role selector + global select-all
+                html += '<div style="margin-bottom:.75rem;">'
+                      + '<label>Role<br><select id="role-select" style="padding:.5rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);"></select></label>'
+                      + ' <button id="btn-delete-role" class="btn btn-secondary">Delete Role</button>'
+                      + '</div>';
+        html += '<div style="margin: .25rem 0 .75rem 0;"><label><input type="checkbox" id="selall-global"> Select All Permissions</label></div>';
+                // Permissions grid
+                html += '<div id="perm-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .75rem;"></div>';
+                html += '<div style="margin-top:.5rem; display:flex; gap:.5rem;"><button id="btn-save-perms" class="btn btn-primary">Update Role</button><span id="roles-msg" style="color:var(--text-secondary)"></span></div>';
+                root.innerHTML = html;
+                const select = root.querySelector('#role-select');
+                // Populate roles
+                for (const r of roles) {
+                  const opt = document.createElement('option');
+                  opt.value = r; opt.textContent = r;
+                  select.appendChild(opt);
+                }
+                const grid = root.querySelector('#perm-grid');
+                function renderGrid(role) {
+                  grid.innerHTML = '';
+                  const assigned = new Set(permsByRole[role] || []);
+                  for (const cat of catalog) {
+                    const box = document.createElement('div');
+                    box.className = 'wiki-card';
+                    box.style.padding = '.75rem';
+                    const h = document.createElement('h4');
+                    h.textContent = cat.label + ' Permission';
+                    h.style.margin = '0 0 .5rem 0';
+                    const selAllId = `selall-${cat.id}`;
+                    const selAll = document.createElement('label');
+                    selAll.innerHTML = `<input type="checkbox" id="${selAllId}"> Select All`;
+                    const ul = document.createElement('div');
+                    ul.style.display = 'grid';
+                    ul.style.gap = '.25rem';
+                    ul.style.gridTemplateColumns = '1fr 1fr';
+                    for (const it of cat.items) {
+                      const lab = document.createElement('label');
+                      const checked = assigned.has(it.key) ? 'checked' : '';
+                      lab.innerHTML = `<input type="checkbox" data-perm="${it.key}" ${checked}> ${it.label}`;
+                      ul.appendChild(lab);
+                    }
+                    selAll.querySelector('input')?.addEventListener('change', (ev) => {
+                      const on = ev.target.checked;
+                      ul.querySelectorAll('input[type=checkbox][data-perm]')?.forEach(cb => { cb.checked = on; });
+                    });
+                    box.append(h, selAll, ul);
+                    grid.appendChild(box);
+                  }
+                }
+                function currentRole() { return select.value; }
+                select.addEventListener('change', () => renderGrid(currentRole()));
+                select.value = roles[0] || '';
+                renderGrid(currentRole());
+                // Global select all
+                root.querySelector('#selall-global')?.addEventListener('change', (ev) => {
+                  const on = ev.target.checked;
+                  grid.querySelectorAll('input[type=checkbox][data-perm]')?.forEach(cb => { cb.checked = on; });
+                });
+                select.addEventListener('change', () => {
+                  const g = root.querySelector('#selall-global');
+                  if (g) g.checked = false;
+                });
+
+                // Add role
+                root.querySelector('#btn-add-role')?.addEventListener('click', async () => {
+                  const name = (root.querySelector('#new-role')).value.trim();
+                  if (!name) return;
+                  const r = await fetch('/api/staff/roles', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'create', role: name }) });
+                  if (r.ok) loadRolesPanel(); else alert('Failed to add role');
+                });
+                // Delete role (except Founder)
+                root.querySelector('#btn-delete-role')?.addEventListener('click', async () => {
+                  const role = currentRole();
+                  if (!role || role==='Founder') { alert('Cannot delete Founder'); return; }
+                  if (!confirm(`Delete role ${role}?`)) return;
+                  const r = await fetch('/api/staff/roles', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'delete', role }) });
+                  if (r.ok) loadRolesPanel(); else alert('Failed to delete role');
+                });
+                // Save permissions
+                root.querySelector('#btn-save-perms')?.addEventListener('click', async () => {
+                  const role = currentRole();
+                  if (!role) return;
+                  if (role==='Founder') { alert('Cannot edit Founder'); return; }
+                  const keys = Array.from(grid.querySelectorAll('input[type=checkbox][data-perm]:checked')).map(el=>el.getAttribute('data-perm'));
+                  const r = await fetch('/api/staff/roles', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'setPermissions', role, permissions: keys }) });
+                  document.getElementById('roles-msg').textContent = r.ok ? 'Updated' : 'Update failed';
+                });
+              }
+              loadRolesPanel();
+
+              // Wiki manager client script: list, load, create, save, delete
+              let currentSlug = '';
+              async function refreshWikiList() {
+                const ul = document.getElementById('wiki-list');
+                const r = await fetch('/api/wiki/list');
+                const data = await r.json();
+                ul.innerHTML = '';
+                if (!data.ok) { ul.textContent = 'Failed to load'; return; }
+                for (const pg of data.pages) {
+                  const li = document.createElement('li');
+                  li.innerHTML = `<a href="#" data-slug="${pg.slug}">${pg.title} <span style=\"color:var(--text-secondary);\">(${pg.slug})</span></a>`;
+                  ul.appendChild(li);
+                }
+                ul.querySelectorAll('a[data-slug]')?.forEach(a => a.addEventListener('click', async (e) => {
+                  e.preventDefault();
+                  const slug = a.getAttribute('data-slug');
+                  const res = await fetch(`/api/wiki/get?slug=${encodeURIComponent(slug)}`);
+                  const doc = await res.json();
+                  if (!doc.ok) { alert('Failed to load page'); return; }
+                  (document.getElementById('editor-title')).textContent = `Editing: ${doc.title} (${slug})`;
+                  (document.getElementById('wiki-content')).value = doc.content;
+                  (document.getElementById('btn-save')).disabled = false;
+                  (document.getElementById('btn-delete')).disabled = false;
+                  (document.getElementById('btn-open')).disabled = false;
+                  currentSlug = slug;
+                  const frame = document.getElementById('wiki-preview');
+                  const show = (document.getElementById('toggle-preview')).checked;
+                  if (frame && show) frame.src = `/wiki/${slug}?t=${Date.now()}`;
+                  (document.getElementById('btn-save')).onclick = async () => {
+                    const content = (document.getElementById('wiki-content')).value;
+                    const r2 = await fetch('/api/wiki/save', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ slug, content }) });
+                    const ok = r2.ok;
+                    document.getElementById('wiki-msg').textContent = ok ? 'Saved' : 'Save failed';
+                    if (ok) {
+                      const show = (document.getElementById('toggle-preview')).checked;
+                      const frame = document.getElementById('wiki-preview');
+                      if (frame && show) frame.src = `/wiki/${slug}?t=${Date.now()}`;
+                    }
+                  };
+                  (document.getElementById('btn-delete')).onclick = async () => {
+                    if (!confirm(`Delete page ${slug}?`)) return;
+                    const r3 = await fetch('/api/wiki/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ slug }) });
+                    if (r3.ok) { (document.getElementById('wiki-content')).value=''; refreshWikiList(); document.getElementById('btn-save').disabled=true; document.getElementById('btn-delete').disabled=true; }
+                    else alert('Delete failed');
+                  };
+                }));
+              }
+              refreshWikiList();
+
+              document.getElementById('btn-create')?.addEventListener('click', async () => {
+                const title = (document.getElementById('new-title')).value.trim();
+                let slug = (document.getElementById('new-slug')).value.trim();
+                if (!title) { alert('Title required'); return; }
+                if (!slug) slug = title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+                const r = await fetch('/api/wiki/create', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ title, slug }) });
+                if (r.ok) refreshWikiList(); else alert('Create failed');
+              });
+
+              // Preview controls
+              (document.getElementById('toggle-preview'))?.addEventListener('change', () => {
+                const frame = document.getElementById('wiki-preview');
+                const show = (document.getElementById('toggle-preview')).checked;
+                if (!frame) return;
+                frame.style.display = show ? 'block' : 'none';
+                if (show && currentSlug) frame.src = `/wiki/${currentSlug}?t=${Date.now()}`;
+              });
+              (document.getElementById('btn-open'))?.addEventListener('click', () => {
+                if (currentSlug) window.open(`/wiki/${currentSlug}`, '_blank');
+              });
+            </script>
+          </article>
+        ) : (
+          <article class="wiki-card">
+            <h2 class="section-title">Admin Login Required</h2>
+            <p style="color: var(--text-secondary);">Please go to the <a href="/staff">Staff page</a> and sign in.</p>
+          </article>
+        )}
+      </section>
+    </main>
+
+    <Footer serverStatus={{ online: false, players: { online: 0, max: 0 }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
+    <Navigation />
+    <script type="module" src="/src/scripts/main.js" defer></script>
+  </body>
+  </html>

@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "start": "node ./dist/server/entry.mjs",
+    "start": "astro preview",
     "lint": "astro check",
     "format": "prettier --write ."
   },
@@ -24,11 +24,11 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "@astrojs/node": "^8.3.3",
-    "astro": "^4.15.0"
+    "astro": "^5.14.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@astrojs/vercel": "^8.2.10",
     "prettier": "^3.3.3"
   },
   "engines": {

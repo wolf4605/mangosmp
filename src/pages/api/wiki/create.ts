@@ -44,7 +44,7 @@ export const metadata = {
         <div class="nav-container">
           <div class="nav-brand">
             <div class="logo">
-              <img src="/icons/logo_large.png" alt="Mango SMP Logo" class="logo-icon" loading="lazy" decoding="async">
+              <img src="/logo_large.png" alt="Mango SMP Logo" class="logo-icon" loading="lazy" decoding="async">
               <span class="logo-text">{serverConfig.name}</span>
             </div>
           </div>

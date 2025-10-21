@@ -10,7 +10,7 @@
  * @version 1.0.0
  */
 
-import { serverConfig, getServerAddress, getBedrockPort, type ServerStatus } from '../config/server';
+import { serverConfig, getServerAddress, getServerPort, getBedrockPort, type ServerStatus } from '../config/server';
 import { getStatusText, getStatusIndicatorClass } from '../utils/serverStatus';
 
 interface Props {
@@ -23,17 +23,17 @@ const { serverStatus } = Astro.props;
 <!-- Hero Section -->
 <section id="home" class="hero">
   <div class="hero-background">
-    <img src="/icons/banner.webp" alt="Mango SMP Banner" class="hero-banner" loading="eager" decoding="async">
+    <img src="/banner.webp" alt="Mango SMP Banner" class="hero-banner" loading="eager" decoding="async">
   </div>
   <div class="hero-container">
-    <div class="hero-content animate-fade-in" style="--delay: 60ms">
+    <div class="hero-content">
       <!-- Main heading with server name -->
-  <h1 class="hero-title animate-pop" style="--delay: 120ms">
+      <h1 class="hero-title">
         Welcome to <span class="highlight">{serverConfig.name}</span>
       </h1>
       
       <!-- Hero subtitle -->
-  <p class="hero-subtitle animate-fade-in" style="--delay: 180ms">
+      <p class="hero-subtitle">
         The ultimate Minecraft survival experience where creativity meets community. 
         Build, explore, and create lasting memories with players from around the world on both Java and Bedrock Edition.
       </p>
@@ -53,16 +53,16 @@ const { serverStatus } = Astro.props;
       
       <!-- Call-to-action buttons -->
       <div class="hero-buttons">
-        <a href="#join" class="btn btn-primary hover-glow animate-pop" style="--delay: 240ms">
+        <a href="#join" class="btn btn-primary">
           <span class="btn-icon">
             <img src="/icons/join.svg" alt="Join" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
             <span class="btn-icon-fallback" style="display: none;">🎮</span>
           </span>
           Join Server
         </a>
-  <a href={serverConfig.discord} class="btn btn-secondary hover-glow animate-pop" style="--delay: 280ms" target="_blank" rel="noopener noreferrer">
+        <a href={serverConfig.discord} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
           <span class="btn-icon">
-            <img src="/icons/Discord-Symbol-White.svg" alt="Discord" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+            <img src="/Discord-Symbol-White.svg" alt="Discord" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
             <span class="btn-icon-fallback" style="display: none;">💬</span>
           </span>
           Join Discord
@@ -89,9 +89,9 @@ const { serverStatus } = Astro.props;
     </div>
     
     <!-- Hero visual element -->
-    <div class="hero-visual animate-fade-in" style="--delay: 320ms">
+    <div class="hero-visual">
       <div class="server-logo-display">
-  <img src="/icons/MC_Play_together.png" alt="Mango SMP Play Together" class="hero-logo triangle-logo animate-pop" loading="lazy" decoding="async">
+  <img src="/MC_Play_together.png" alt="Mango SMP Play Together" class="hero-logo triangle-logo" loading="lazy" decoding="async">
       </div>
     </div>
   </div>

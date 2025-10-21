@@ -18,6 +18,7 @@ export const serverConfig = {
   maxPlayers: 50,
   serverIP: "mangosmp.org", // Server hostname
   // Protocol-specific ports
+  javaPort: 25565,    // Default Java Edition port
   bedrockPort: 19132, // Default Bedrock Edition port
   // Back-compat single port used in UI (keep Bedrock visible to players)
   serverPort: 19132,
@@ -38,32 +39,32 @@ export const serverConfig = {
   // Server features configuration
   features: [
     {
-      icon: "icons/MC_Survival.png",
+      icon: "MC_Survival.png",
       title: "Survival Mode",
       description: "Classic survival gameplay with enhanced features and quality-of-life improvements."
     },
     {
-      icon: "icons/MC_Play_together.png",
+      icon: "MC_Play_together.png",
       title: "Active Community",
       description: "Join a welcoming community of builders, explorers, and adventurers from around the world."
     },
     {
-      icon: "icons/MC_Wave.png",
+      icon: "MC_Wave.png",
       title: "Grief Protection",
       description: "Advanced protection systems to keep your builds safe from griefers and unwanted visitors."
     },
     {
-      icon: "icons/MC_Survival.png",
+      icon: "MC_Survival.png",
       title: "High Performance",
       description: "Optimized server with minimal lag and 99.9% uptime for the best gaming experience."
     },
     {
-      icon: "icons/MC_Play_together.png",
+      icon: "MC_Play_together.png",
       title: "Custom Plugins",
       description: "Carefully selected plugins that enhance gameplay without breaking the vanilla feel."
     },
     {
-      icon: "icons/MC_Wave.png",
+      icon: "MC_Wave.png",
       title: "Cross-Platform",
       description: "Play on both Java Edition and Bedrock Edition with full crossplay support via GeyserMC."
     }
@@ -97,8 +98,6 @@ export const serverConfig = {
   
   // Status/cache preferences (ms)
   statusUpdateInterval: 60000,
-  // Optional external status API endpoint (not required)
-  statusAPI: "",
   
 };
 
@@ -122,7 +121,9 @@ export function getServerAddress(): string {
 export function getServerPort(): string {
     return `${serverConfig.serverPort}`
 }
-
+export function getJavaPort(): number {
+  return serverConfig.javaPort;
+}
 export function getBedrockPort(): number {
   return serverConfig.bedrockPort;
 }
