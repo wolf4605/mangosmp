@@ -3,7 +3,7 @@ Welcome to <span class="highlight">Mango SMP</span> </h1> <!-- Hero subtitle -->
 The ultimate Minecraft survival experience where creativity meets community. 
         Build, explore, and create lasting memories with players from around the world on both Java and Bedrock Edition.
 </p> <!-- Server status indicator with live data --> <div class="server-status"> <div class="status-indicator status-offline"></div> <span class="status-text"> Server offline </span> <span class="status-updated">
-Last updated: 7:03:18 PM </span> </div> <!-- Call-to-action buttons --> <div class="hero-buttons"> <a href="#join" class="btn btn-primary"> <span class="btn-icon"> <img src="/icons/join.svg" alt="Join" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"> <span class="btn-icon-fallback" style="display: none;">🎮</span> </span>
+Last updated: 7:56:14 PM </span> </div> <!-- Call-to-action buttons --> <div class="hero-buttons"> <a href="#join" class="btn btn-primary"> <span class="btn-icon"> <img src="/icons/join.svg" alt="Join" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"> <span class="btn-icon-fallback" style="display: none;">🎮</span> </span>
 Join Server
 </a> <a href="https://discord.gg/mangosmp" class="btn btn-secondary" target="_blank" rel="noopener noreferrer"> <span class="btn-icon"> <img src="/Discord-Symbol-White.svg" alt="Discord" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"> <span class="btn-icon-fallback" style="display: none;">💬</span> </span>
 Join Discord
@@ -38,4 +38,31 @@ const bedrockPort = 19132;
         javaPort: javaPort,
         bedrockPort: bedrockPort
       };
-    })();</script> <!-- Load main JavaScript file --> <script src="/src/scripts/main.js" defer></script> <!-- Client-side navigation handler --> <script type="module">function l(){const e=document.getElementById("nav-toggle"),n=document.getElementById("nav-menu"),o=document.querySelectorAll(".nav-link"),s=document.body,d=()=>{n?.classList.add("active"),e?.classList.add("active"),s.classList.add("menu-open"),e&&e.setAttribute("aria-expanded","true")},i=()=>{n?.classList.remove("active"),e?.classList.remove("active"),s.classList.remove("menu-open"),e&&e.setAttribute("aria-expanded","false")};e?.addEventListener("click",()=>{!n?.classList.contains("active")?d():i()}),o.forEach(t=>{t.addEventListener("click",()=>{i()})}),document.addEventListener("click",t=>{!n?.contains(t.target)&&!e?.contains(t.target)&&n?.classList.contains("active")&&i()}),document.addEventListener("keydown",t=>{t.key==="Escape"&&n?.classList.contains("active")&&i()});let a;const c=()=>{clearTimeout(a),a=setTimeout(()=>{window.innerWidth>992&&i()},100)};window.addEventListener("resize",c),window.addEventListener("orientationchange",c)}document.addEventListener("DOMContentLoaded",()=>{l()});</script> </body></html>
+    })();</script> <!-- Load main JavaScript file --> <script src="/scripts/main.js" defer></script> <!-- Vercel Speed Insights (client-only in production) --> <script>
+      (function(){
+        try {
+          if (typeof window !== 'undefined' && import.meta.env && import.meta.env.PROD) {
+            // Dynamically import the Speed Insights component so it's only executed in the browser
+            import('@vercel/speed-insights')
+              .then(mod => {
+                try {
+                  if (mod && mod.default) {
+                    const Comp = mod.default;
+                    // If the component exposes a mount helper, call it. Otherwise, append a noop.
+                    // Most usage is purely for instrumentation; importing is sufficient to start collection.
+                    if (typeof Comp === 'function') {
+                      // try to mount into body if it's a function component
+                      // create a container for frameworks to hydrate into if needed
+                      const mount = document.createElement('div');
+                      mount.id = 'speed-insights-mount';
+                      document.body.appendChild(mount);
+                      // If the component relies on ESM default export being callable, attempt it
+                      try { Comp({ target: mount }); } catch(e) { /* ignore */ }
+                    }
+                  }
+                } catch (e) { console.warn('SpeedInsights mount failed', e); }
+              }).catch(e => { console.warn('SpeedInsights import failed', e); });
+          }
+        } catch (e) { console.warn('SpeedInsights loader error', e); }
+      })();
+    </script> <!-- Client-side navigation handler --> <script type="module">function l(){const e=document.getElementById("nav-toggle"),n=document.getElementById("nav-menu"),o=document.querySelectorAll(".nav-link"),s=document.body,d=()=>{n?.classList.add("active"),e?.classList.add("active"),s.classList.add("menu-open"),e&&e.setAttribute("aria-expanded","true")},i=()=>{n?.classList.remove("active"),e?.classList.remove("active"),s.classList.remove("menu-open"),e&&e.setAttribute("aria-expanded","false")};e?.addEventListener("click",()=>{!n?.classList.contains("active")?d():i()}),o.forEach(t=>{t.addEventListener("click",()=>{i()})}),document.addEventListener("click",t=>{!n?.contains(t.target)&&!e?.contains(t.target)&&n?.classList.contains("active")&&i()}),document.addEventListener("keydown",t=>{t.key==="Escape"&&n?.classList.contains("active")&&i()});let a;const c=()=>{clearTimeout(a),a=setTimeout(()=>{window.innerWidth>992&&i()},100)};window.addEventListener("resize",c),window.addEventListener("orientationchange",c)}document.addEventListener("DOMContentLoaded",()=>{l()});</script> </body></html>

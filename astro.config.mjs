@@ -10,11 +10,13 @@
  */
 
 import { defineConfig } from "astro/config";
-import vercel from '@astrojs/vercel/serverless';
+import vercel from '@astrojs/vercel';
+import react from '@astrojs/react';
 
 // https://astro.build/config
 export default defineConfig({
   adapter: vercel(),
+  integrations: [react()],
   // Disable the Astro Dev Toolbar across this project
   devToolbar: {
     enabled: false,

@@ -19,8 +19,9 @@ import { serverConfig, type ServerStatus } from '../config/server';
  */
 export async function fetchServerStatus(): Promise<ServerStatus> {
   try {
-    // Use MCAPI.us to fetch real Minecraft Java Edition server status
-    const apiUrl = `https://mcapi.us/server/status?ip=${serverConfig.serverIP}&port=${serverConfig.serverPort}`;
+  // Use MCAPI.us to fetch real Minecraft Java Edition server status
+  // Ensure we use the Java edition port (javaPort) rather than the generic/serverPort
+  const apiUrl = `https://mcapi.us/server/status?ip=${serverConfig.serverIP}&port=${serverConfig.javaPort}`;
     
     console.log(`Fetching Minecraft Java Edition server status from: ${apiUrl}`);
     
@@ -94,7 +95,8 @@ export async function fetchServerStatus(): Promise<ServerStatus> {
  */
 async function fetchFromAPI(): Promise<ServerStatus | null> {
   try {
-    const response = await fetch(serverConfig.statusAPI, {
+    const apiUrl = `https://mcapi.us/server/status?ip=${serverConfig.serverIP}&port=${serverConfig.javaPort}`;
+    const response = await fetch(apiUrl, {
       method: 'GET',
       headers: {
         'Accept': 'application/json',

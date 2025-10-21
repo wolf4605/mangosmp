@@ -23,6 +23,8 @@ import Rules from '../components/Rules.astro';
 import Community from '../components/Community.astro';
 import Join from '../components/Join.astro';
 import Footer from '../components/Footer.astro';
+// Vercel Speed Insights (collects performance metrics in production)
+// We'll dynamically import Vercel Speed Insights on the client to avoid SSR renderer issues.
 
 // Initialize with fallback status - real data will be fetched client-side
 const serverStatus: ServerStatus = {
@@ -152,7 +154,7 @@ export const metadata = {
     <!-- Use Footer component -->
     <Footer serverStatus={serverStatus} />
 
-    <!-- JavaScript for interactive functionality -->
+  <!-- JavaScript for interactive functionality -->
     <script define:vars={{ serverIP: serverConfig.serverIP, serverPort: serverConfig.serverPort, javaPort: serverConfig.javaPort, bedrockPort: serverConfig.bedrockPort }}>
       // Make server config available to client-side JavaScript
       window.serverConfig = {
@@ -164,7 +166,37 @@ export const metadata = {
     </script>
     
     <!-- Load main JavaScript file -->
-  <script src="/src/scripts/main.js" defer></script>
+  <script src="/scripts/main.js" defer></script>
+    
+    <!-- Vercel Speed Insights (client-only in production) -->
+    <script is:inline>
+      (function(){
+        try {
+          if (typeof window !== 'undefined' && import.meta.env && import.meta.env.PROD) {
+            // Dynamically import the Speed Insights component so it's only executed in the browser
+            import('@vercel/speed-insights')
+              .then(mod => {
+                try {
+                  if (mod && mod.default) {
+                    const Comp = mod.default;
+                    // If the component exposes a mount helper, call it. Otherwise, append a noop.
+                    // Most usage is purely for instrumentation; importing is sufficient to start collection.
+                    if (typeof Comp === 'function') {
+                      // try to mount into body if it's a function component
+                      // create a container for frameworks to hydrate into if needed
+                      const mount = document.createElement('div');
+                      mount.id = 'speed-insights-mount';
+                      document.body.appendChild(mount);
+                      // If the component relies on ESM default export being callable, attempt it
+                      try { Comp({ target: mount }); } catch(e) { /* ignore */ }
+                    }
+                  }
+                } catch (e) { console.warn('SpeedInsights mount failed', e); }
+              }).catch(e => { console.warn('SpeedInsights import failed', e); });
+          }
+        } catch (e) { console.warn('SpeedInsights loader error', e); }
+      })();
+    </script>
     
     <!-- Client-side navigation handler -->
     <Navigation />
