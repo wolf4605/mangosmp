@@ -35,161 +35,63 @@ const clientCfgJSON = JSON.stringify(clientCfg);
         <div class="nav-container">
           <div class="nav-brand">
             <div class="logo">
-              <img src="/logo_large.png" alt="Mango SMP Logo" class="logo-icon">
-              <span class="logo-text">{serverConfig.name}</span>
-            </div>
-          </div>
+              <section class="container wiki-browse">
+                <div class="section-header">
+                  <h2 class="section-title">Browse by Category</h2>
+                  <p class="section-subtitle">We grouped related features to keep things simple and avoid overlap.</p>
+                </div>
 
-          <div class="nav-menu" id="nav-menu" role="menubar">
-            <a href="/" class="nav-link">Home</a>
-            <a href="/#features" class="nav-link">Features</a>
-            <a href="/#rules" class="nav-link">Rules</a>
-            <a href="/#community" class="nav-link">Community</a>
-            <a href="/#join" class="nav-link">Join Server</a>
-            <a href="/wiki" class="nav-link">Wiki</a>
-            <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer">Shop</a>
-          </div>
+                <div class="features-grid">
+                  <div class="feature-card">
+                    <div class="feature-icon"><img src="/icons/shop.svg" alt="Economy & Trading" loading="lazy" decoding="async"></div>
+                    <h3 class="feature-title">Economy & Trading</h3>
+                    <p class="feature-description">Money, shops, crates, and auctions.</p>
+                    <a href="/wiki/economy-trading" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
+                  </div>
 
-          <div class="nav-toggle" id="nav-toggle">
-            <span class="bar"></span>
-            <span class="bar"></span>
-            <span class="bar"></span>
-          </div>
-        </div>
-      </nav>
-    </header>
+                  <div class="feature-card">
+                    <div class="feature-icon"><img src="/icons/world.svg" alt="Worlds & Travel" loading="lazy" decoding="async"></div>
+                    <h3 class="feature-title">Worlds & Travel</h3>
+                    <p class="feature-description">Spawn, warps, homes, and RTP.</p>
+                    <a href="/wiki/worlds-travel" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
+                  </div>
 
-    <main>
-      <section class="hero">
-        <div class="hero-background">
-          <img src="/banner.webp" alt="Mango SMP Banner" class="hero-banner" loading="eager" decoding="async">
-        </div>
-        <div class="hero-container">
-          <div class="hero-content">
-            <h1 class="hero-title">Mango SMP <span class="highlight">Wiki</span></h1>
-            <p class="hero-subtitle">Guides, setup instructions, commands, and community knowledge for your adventure.</p>
-          </div>
-          <div class="hero-visual">
-            <div class="server-logo-display">
-              <img src="/MC_Play_together.png" alt="Mango SMP Play Together" class="hero-logo triangle-logo" loading="lazy" decoding="async">
-            </div>
-          </div>
-        </div>
-      </section>
+                  <div class="feature-card">
+                    <div class="feature-icon"><img src="/icons/shield.svg" alt="Protection & Land" loading="lazy" decoding="async"></div>
+                    <h3 class="feature-title">Protection & Land</h3>
+                    <p class="feature-description">Claims and trust management.</p>
+                    <a href="/wiki/protection" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
+                  </div>
 
-      <section class="container wiki-browse">
-        <div class="section-header">
-          <h2 class="section-title">Browse Topics</h2>
-          <p class="section-subtitle">Jump into the most useful sections of the wiki.</p>
-        </div>
+                  <div class="feature-card">
+                    <div class="feature-icon"><img src="/icons/pet.svg" alt="Pets & Activities" loading="lazy" decoding="async"></div>
+                    <h3 class="feature-title">Pets & Activities</h3>
+                    <p class="feature-description">Pets, fishing, and quests.</p>
+                    <a href="/wiki/pets-activities" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
+                  </div>
 
-        <div class="features-grid">
-          <div class="feature-card">
-            <div class="feature-icon">
-              <img src="/MC_Play_together.png" alt="Getting Started" loading="lazy" decoding="async">
-            </div>
-            <h3 class="feature-title">Getting Started</h3>
-            <p class="feature-description">Connect to the server, learn the basics, and understand the rules.</p>
-            <a href="/wiki/getting-started" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
+                  <div class="feature-card">
+                    <div class="feature-icon"><img src="/icons/menu.svg" alt="UI & Menus" loading="lazy" decoding="async"></div>
+                    <h3 class="feature-title">UI & Menus</h3>
+                    <p class="feature-description">Menus, holograms, and NPCs.</p>
+                    <a href="/wiki/ui-menus" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
+                  </div>
 
-          <div class="feature-card">
-            <div class="feature-icon">
-              <img src="/icons/join.svg" alt="Commands & Permissions" loading="lazy" decoding="async">
-            </div>
-            <h3 class="feature-title">Commands & Permissions</h3>
-            <p class="feature-description">Useful commands, permission groups, and staff tools.</p>
-            <a href="/wiki/commands" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-        </div>
-      </section>
+                  <div class="feature-card">
+                    <div class="feature-icon"><img src="/icons/sparkles.svg" alt="Cosmetics & Social" loading="lazy" decoding="async"></div>
+                    <h3 class="feature-title">Cosmetics & Social</h3>
+                    <p class="feature-description">Glow, trails, emotes, chat.</p>
+                    <a href="/wiki/cosmetics-social" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
+                  </div>
 
-      <section class="container wiki-browse">
-        <div class="section-header">
-          <h2 class="section-title">Plugins & Features</h2>
-          <p class="section-subtitle">Learn how to use our most popular features.</p>
-        </div>
-
-        <div class="features-grid">
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="GriefPrevention" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">GriefPrevention</h3>
-            <p class="feature-description">Protect land and trust friends.</p>
-            <a href="/wiki/griefprevention" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="Jobs" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">Jobs</h3>
-            <p class="feature-description">Earn money by playing.</p>
-            <a href="/wiki/jobs" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="Shops & Economy" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">Shops & Economy</h3>
-            <p class="feature-description">Create chest shops and trade.</p>
-            <a href="/wiki/shops" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="Voting" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">Voting</h3>
-            <p class="feature-description">Vote daily for rewards.</p>
-            <a href="/wiki/voting" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="PlayerWarps" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">PlayerWarps</h3>
-            <p class="feature-description">Create and visit warps.</p>
-            <a href="/wiki/playerwarps" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="BetterRTP" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">BetterRTP</h3>
-            <p class="feature-description">Random safe teleports.</p>
-            <a href="/wiki/betterrtp" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="Quests" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">Quests & Daily</h3>
-            <p class="feature-description">Complete tasks, claim dailies.</p>
-            <a href="/wiki/quests" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="Auctions" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">Auctions</h3>
-            <p class="feature-description">Buy and sell items.</p>
-            <a href="/wiki/auctions" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="Crates & Vouchers" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">Crates & Vouchers</h3>
-            <p class="feature-description">Open keys and redeem.</p>
-            <a href="/wiki/crates-vouchers" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="MyPet" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">MyPet</h3>
-            <p class="feature-description">Capture and train pets.</p>
-            <a href="/wiki/mypet" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="PyroFishingPro" loading="lazy" decoding="async"></div>
-            <h3 class="feature-title">PyroFishingPro</h3>
-            <p class="feature-description">Advanced fishing system.</p>
-            <a href="/wiki/pyrofishingpro" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon"><img src="/MC_Play_together.png" alt="ExcellentEnchants" loading="lazy" decoding="async"></div>
+                  <div class="feature-card">
+                    <div class="feature-icon"><img src="/icons/trophy.svg" alt="Community & Progression" loading="lazy" decoding="async"></div>
+                    <h3 class="feature-title">Community & Progression</h3>
+                    <p class="feature-description">Voting, leaderboards, playtime.</p>
+                    <a href="/wiki/community-progression" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
+                  </div>
+                </div>
+              </section>
             <h3 class="feature-title">ExcellentEnchants</h3>
             <p class="feature-description">Custom enchantments.</p>
             <a href="/wiki/excellentenchants" class="btn btn-secondary" style="margin-top: var(--space-lg);">Open</a>
