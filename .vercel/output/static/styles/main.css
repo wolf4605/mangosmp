@@ -118,6 +118,18 @@ body.menu-open {
   padding-top: calc(var(--header-offset) + var(--space-xl) + env(safe-area-inset-top));
 }
 
+/* Wiki landing needs a touch more space under the fixed header */
+.page-main.wiki-main {
+  /* Reduce by 2.25rem for a tighter fit as requested */
+  padding-top: calc(
+    var(--header-offset)
+    + var(--space-xl)
+    + var(--space-xs)
+    - 2.25rem
+    + env(safe-area-inset-top)
+  );
+}
+
 /* Offset in-page anchor targets to account for fixed header */
 :target {
   scroll-margin-top: calc(var(--header-offset) + var(--space-sm) + env(safe-area-inset-top));
@@ -532,7 +544,8 @@ main {
 
 /* Reduce top spacing before the feature boxes under "Browse Topics" */
 .wiki-browse {
-  padding-top: var(--space-xl);
+  /* Slight top spacing under the page heading */
+  padding-top: var(--space-md);
   padding-bottom: var(--space-2xl); /* tighter space below the cards */
 }
 
@@ -1047,6 +1060,8 @@ p .ip-address {
   animation: iconPulse 2s ease-in-out infinite;
 }
 
+/* (feature-photo removed) */
+
 /* Icon pulse animation */
 @keyframes iconPulse {
   0%, 100% {
@@ -1125,6 +1140,14 @@ p .ip-address {
 .info-list strong {
   color: var(--text-primary);
   font-weight: 600;
+}
+
+/* Force top/bottom dividers for special cases (e.g., single-item lists) */
+.info-list.force-dividers li:first-child {
+  border-top: 1px solid var(--border-color);
+}
+.info-list.force-dividers li:last-child {
+  border-bottom: 1px solid var(--border-color);
 }
 
 /* Connect info styling */

@@ -4,8 +4,8 @@ import Footer from '../../components/Footer.astro';
 import { serverConfig } from '../../config/server';
 
 export const metadata = {
-  title: `NPCs - ${serverConfig.name} Wiki`,
-  description: `Interactive NPCs for info and teleports.`
+  title: `Stats - ${serverConfig.name} Wiki`,
+  description: `Track your playtime and view top players.`
 };
 ---
 
@@ -51,17 +51,16 @@ export const metadata = {
       <nav class="breadcrumbs">
         <a href="/wiki">Wiki</a>
         <span>/</span>
-        <span>NPCs</span>
+        <span>Stats</span>
       </nav>
 
       <div class="wiki-card">
-        <h1 class="section-title">NPCs</h1>
-        <p>NPCs at spawn provide teleport shortcuts and server info. Right-click to use them.</p>
+        <h1 class="section-title">Stats</h1>
+        <p>Track your hours and see top players.</p>
 
-        <h3>Tips</h3>
-        <ul class="info-list">
-          <li>Use NPCs to quickly open menus like Warps, Shop, and Help.</li>
-          <li>Some NPCs show holograms above them for clarity.</li>
+        <ul class="wiki-links">
+          <li><a href="/wiki/playtime">Playtime</a> — Your hours played.</li>
+          <li><a href="/wiki/leaderboards">Leaderboards</a> — Top votes, top playtime</li>
         </ul>
       </div>
     </main>

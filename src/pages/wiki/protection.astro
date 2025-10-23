@@ -4,7 +4,7 @@ import Footer from '../../components/Footer.astro';
 import { serverConfig } from '../../config/server';
 
 export const metadata = {
-  title: `Protection & Land - ${serverConfig.name} Wiki`,
+  title: `Protection - ${serverConfig.name} Wiki`,
   description: `Protect your builds and manage trust.`
 };
 ---
@@ -51,14 +51,16 @@ export const metadata = {
       <nav class="breadcrumbs">
         <a href="/wiki">Wiki</a>
         <span>/</span>
-        <span>Protection & Land</span>
+        <span>Protection</span>
       </nav>
 
       <div class="wiki-card">
-        <h1 class="section-title">Protection & Land</h1>
-        <p>Claim land, trust friends, and keep griefers out.</p>
+        <h1 class="section-title">Protection</h1>
+        <p>Keep your builds safe and share access with trusted friends.</p>
 
-        <p><a href="/wiki/griefprevention" class="btn btn-secondary">GriefPrevention Guide</a></p>
+        <ul class="wiki-links">
+          <li><a href="/wiki/griefprevention">Grief Protection</a> — Land claims and trust.</li>
+        </ul>
       </div>
     </main>
 
@@ -67,3 +69,4 @@ export const metadata = {
     <script type="module" src="/scripts/main.js"></script>
   </body>
 </html>
+ 

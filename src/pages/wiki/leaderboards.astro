@@ -5,7 +5,7 @@ import { serverConfig } from '../../config/server';
 
 export const metadata = {
   title: `Leaderboards - ${serverConfig.name} Wiki`,
-  description: `View top players by money, playtime, votes, and more.`
+  description: `View top players by playtime, votes, and more.`
 };
 ---
 
@@ -60,8 +60,7 @@ export const metadata = {
 
         <h3>Commands</h3>
         <ul class="info-list">
-          <li><strong>/baltop</strong><span>Top balances</span></li>
-          <li><strong>/playtimetop</strong><span>Top playtimes (if enabled)</span></li>
+          <li><strong>/playtime top</strong><span>Top playtimes </span></li>
           <li><strong>/votetop</strong><span>Top voters</span></li>
         </ul>
       </div>

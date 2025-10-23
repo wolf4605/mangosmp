@@ -4,7 +4,7 @@ import Footer from '../../components/Footer.astro';
 import { serverConfig } from '../../config/server';
 
 export const metadata = {
-  title: `BetterRTP - ${serverConfig.name} Wiki`,
+  title: `RandomTP - ${serverConfig.name} Wiki`,
   description: `Randomly teleport to a safe location in the wild.`
 };
 ---
@@ -51,18 +51,17 @@ export const metadata = {
       <nav class="breadcrumbs">
         <a href="/wiki">Wiki</a>
         <span>/</span>
-        <span>BetterRTP</span>
+        <span>RandomTP</span>
       </nav>
 
       <div class="wiki-card">
-        <h1 class="section-title">BetterRTP</h1>
+        <h1 class="section-title">RandomTP</h1>
         <p>Teleport to a random safe location to start your adventure away from others.</p>
 
         <h3>Commands</h3>
         <ul class="info-list">
           <li><strong>/rtp</strong><span>Randomly teleport in the current world</span></li>
           <li><strong>/wild</strong><span>Alias for /rtp</span></li>
-          <li><strong>/rtp biomes</strong><span>See allowed biomes (if enabled)</span></li>
         </ul>
       </div>
     </main>

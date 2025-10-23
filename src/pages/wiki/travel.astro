@@ -4,8 +4,8 @@ import Footer from '../../components/Footer.astro';
 import { serverConfig } from '../../config/server';
 
 export const metadata = {
-  title: `DeluxeMenus - ${serverConfig.name} Wiki`,
-  description: `Open server menus for info, warps, and utilities.`
+  title: `Travel - ${serverConfig.name} Wiki`,
+  description: `Warps, random teleports, and worlds overview.`
 };
 ---
 
@@ -51,18 +51,17 @@ export const metadata = {
       <nav class="breadcrumbs">
         <a href="/wiki">Wiki</a>
         <span>/</span>
-        <span>DeluxeMenus</span>
+        <span>Travel</span>
       </nav>
 
       <div class="wiki-card">
-        <h1 class="section-title">DeluxeMenus</h1>
-        <p>Use interactive GUIs to navigate features like warps, shops, and utilities.</p>
+        <h1 class="section-title">Travel</h1>
+        <p>Find new places and get around quickly.</p>
 
-        <h3>Common Menus</h3>
-        <ul class="info-list">
-          <li><strong>/menu</strong><span>Open the main menu</span></li>
-          <li><strong>/warps</strong><span>Open available warps</span></li>
-          <li><strong>/help</strong><span>Open help/index menu</span></li>
+        <ul class="wiki-links">
+          <li><a href="/wiki/playerwarps">PlayerWarps</a> — Set and visit warps.</li>
+          <li><a href="/wiki/betterrtp">BetterRTP</a> — Random safe teleports.</li>
+          <li><a href="/wiki/multiverse">Worlds</a> — Spawn and dimensions.</li>
         </ul>
       </div>
     </main>

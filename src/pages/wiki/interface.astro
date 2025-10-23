@@ -4,8 +4,8 @@ import Footer from '../../components/Footer.astro';
 import { serverConfig } from '../../config/server';
 
 export const metadata = {
-  title: `Holograms - ${serverConfig.name} Wiki`,
-  description: `Floating text displays around spawn and warps.`
+  title: `Interface - ${serverConfig.name} Wiki`,
+  description: `Menus and chat features.`
 };
 ---
 
@@ -51,17 +51,16 @@ export const metadata = {
       <nav class="breadcrumbs">
         <a href="/wiki">Wiki</a>
         <span>/</span>
-        <span>Holograms</span>
+        <span>Interface</span>
       </nav>
 
       <div class="wiki-card">
-        <h1 class="section-title">Holograms</h1>
-        <p>Floating text displays provide tips, info, and navigation around spawn. They are for reading, not interacting.</p>
+        <h1 class="section-title">Interface</h1>
+        <p>Interact with the server using menus, and advanced chat.</p>
 
-        <h3>Notes</h3>
-        <ul class="info-list">
-          <li>Used at spawn to highlight useful areas and commands.</li>
-          <li>No commands needed—just read them for helpful info.</li>
+        <ul class="wiki-links">
+          <li><a href="/wiki/menus">Menus</a> — GUI shortcuts.</li>
+          <li><a href="/wiki/Chat">Advanced Chat</a> — Share game info in chat.</li>
         </ul>
       </div>
     </main>
