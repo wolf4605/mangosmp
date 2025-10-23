@@ -4,8 +4,8 @@ import Footer from '../../components/Footer.astro';
 import { serverConfig } from '../../config/server';
 
 export const metadata = {
-  title: `Protection - ${serverConfig.name} Wiki`,
-  description: `Protect your builds and manage trust.`
+  title: `Grief Protection - ${serverConfig.name} Wiki`,
+  description: `Claim land to protect your builds and trust friends.`
 };
 ---
 
@@ -51,15 +51,21 @@ export const metadata = {
       <nav class="breadcrumbs">
         <a href="/wiki">Wiki</a>
         <span>/</span>
-        <span>Protection</span>
+        <span>Grief Protection</span>
       </nav>
 
       <div class="wiki-card">
-        <h1 class="section-title">Protection</h1>
-        <p>Keep your builds safe and share access with trusted friends.</p>
+        <h1 class="section-title">Grief Protection</h1>
+        <p>Claim land to protect your builds from grief. Trust friends, manage permissions, and keep your base safe.</p>
 
-        <ul class="wiki-links">
-          <li><a href="/wiki/griefprevention">Grief Protection</a> — Land claims and trust.</li>
+        <h3>Common Commands</h3>
+        <ul class="info-list">
+          <li><strong>Right-click with wooden shovel</strong><span>Create or resize a claim</span></li>
+          <li><strong>/trust &lt;player&gt;</strong><span>Allow a player to build in your claim</span></li>
+          <li><strong>/containertrust &lt;player&gt;</strong><span>Allow chest/furnace use</span></li>
+          <li><strong>/accesstrust &lt;player&gt;</strong><span>Allow use of buttons/doors</span></li>
+          <li><strong>/abandonclaim</strong><span>Delete the claim you’re standing in</span></li>
+          <li><strong>/claimslist</strong><span>View your claims</span></li>
         </ul>
       </div>
     </main>
@@ -69,4 +75,3 @@ export const metadata = {
     <script type="module" src="/scripts/main.js"></script>
   </body>
 </html>
- 

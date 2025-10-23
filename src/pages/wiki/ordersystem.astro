@@ -4,8 +4,8 @@ import Footer from '../../components/Footer.astro';
 import { serverConfig } from '../../config/server';
 
 export const metadata = {
-  title: `Grief Protection - ${serverConfig.name} Wiki`,
-  description: `Claim land to protect your builds and trust friends.`
+  title: `Order System - ${serverConfig.name} Wiki`,
+  description: `Create item/service orders that other players can fulfill for payment.`
 };
 ---
 
@@ -51,21 +51,28 @@ export const metadata = {
       <nav class="breadcrumbs">
         <a href="/wiki">Wiki</a>
         <span>/</span>
-        <span>Grief Protection</span>
+        <span>Order System</span>
       </nav>
 
       <div class="wiki-card">
-        <h1 class="section-title">Grief Protection</h1>
-        <p>Claim land to protect your builds from grief. Trust friends, manage permissions, and keep your base safe.</p>
+        <h1 class="section-title">Order System</h1>
+        <p>Post requests for items, materials, or services (like building or mining) that other players can fulfill for a reward.</p>
 
-        <h3>Common Commands</h3>
+        <h3>Commands</h3>
         <ul class="info-list">
-          <li><strong>Right-click with wooden shovel</strong><span>Create or resize a claim</span></li>
-          <li><strong>/trust &lt;player&gt;</strong><span>Allow a player to build in your claim</span></li>
-          <li><strong>/containertrust &lt;player&gt;</strong><span>Allow chest/furnace use</span></li>
-          <li><strong>/accesstrust &lt;player&gt;</strong><span>Allow use of buttons/doors</span></li>
-          <li><strong>/abandonclaim</strong><span>Delete the claim you’re standing in</span></li>
-          <li><strong>/claimslist</strong><span>View your claims</span></li>
+          <li><strong>/orders</strong><span>Open the orders menu</span></li>
+          <li><strong>/orders create</strong><span>Create a new order for an item or service</span></li>
+          <li><strong>/orders list</strong><span>Browse available orders</span></li>
+          <li><strong>/orders claim</strong><span>Accept an order to work on it</span></li>
+          <li><strong>/orders cancel</strong><span>Cancel one of your own orders</span></li>
+          <li><strong>/orders complete</strong><span>Mark a claimed order as completed</span></li>
+        </ul>
+
+        <h3>Tips</h3>
+        <ul class="info-list">
+          <li>Be specific in order descriptions (amounts, item names, deadlines).</li>
+          <li>Set fair rewards to attract more players to fulfill your orders.</li>
+          <li>Use screenshots or coordinates where relevant.</li>
         </ul>
       </div>
     </main>

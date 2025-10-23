@@ -4,8 +4,8 @@ import Footer from '../../components/Footer.astro';
 import { serverConfig } from '../../config/server';
 
 export const metadata = {
-  title: `Quests & Daily Rewards - ${serverConfig.name} Wiki`,
-  description: `Complete quests and claim daily rewards for bonuses.`
+  title: `Quests - ${serverConfig.name} Wiki`,
+  description: `Complete quests to earn rewards and track progress.`
 };
 ---
 
@@ -51,12 +51,13 @@ export const metadata = {
       <nav class="breadcrumbs">
         <a href="/wiki">Wiki</a>
         <span>/</span>
-        <span>Quests & Daily Rewards</span>
+  <span>Quests</span>
       </nav>
 
       <div class="wiki-card">
-        <h1 class="section-title">Quests & Daily Rewards</h1>
-        <p>Complete quests for money, and come back daily for free rewards.</p>
+  <h1 class="section-title">Quests</h1>
+  <p>Complete quests for money and progression.
+  </p>
 
         <h3>Quests</h3>
         <ul class="info-list">
@@ -64,10 +65,7 @@ export const metadata = {
           <li><strong>/quests started</strong><span>View your active quests and progress</span></li>
         </ul>
 
-        <h3>Daily Rewards</h3>
-        <ul class="info-list">
-          <li><strong>/daily</strong><span>Open the daily reward menu</span></li>
-        </ul>
+        <!-- Daily rewards moved to Free Perks -->
       </div>
     </main>
 
