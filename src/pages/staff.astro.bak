@@ -1,0 +1,235 @@
+---
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import { serverConfig, getServerAddress, getServerPort } from '../config/server';
+import { getSessionUsernameFromRequest } from '../utils/auth';
+
+const username = getSessionUsernameFromRequest(Astro.request);
+
+export const metadata = {
+  title: `${serverConfig.name} • Staff Control`,
+  description: `Quick tools and links for ${serverConfig.name} staff.`,
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{metadata.title}</title>
+    <meta name="description" content={metadata.description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles/main.css" />
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav" role="navigation" aria-label="Main Navigation">
+        <div class="nav-container">
+          <div class="nav-brand">
+            <div class="logo">
+              <img src="/logo_large.png" alt="{serverConfig.name} Logo" class="logo-icon" />
+              <span class="logo-text">{serverConfig.name}</span>
+            </div>
+          </div>
+
+          <div class="nav-menu" id="nav-menu" role="menubar">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#features" class="nav-link">Features</a>
+            <a href="/#rules" class="nav-link">Rules</a>
+            <a href="/#community" class="nav-link">Community</a>
+            <a href="/#join" class="nav-link">Join Server</a>
+            <a href="/wiki" class="nav-link">Wiki</a>
+            <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer">Shop</a>
+          </div>
+
+          <div class="nav-toggle" id="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle navigation" role="button" tabindex="0">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-main">
+      <section class="container">
+        <nav class="breadcrumbs">
+          <a href="/">Home</a>
+          <span>/</span>
+          <span>Staff Control</span>
+        </nav>
+
+        {username ? (
+          <article class="wiki-card">
+            <h2 class="section-title">Staff Control</h2>
+            <p class="section-subtitle" style="text-align:left; margin: 0 0 var(--space-xl) 0;">
+              Signed in as <strong>{username}</strong>.
+            </p>
+
+            <div style="display:flex; gap: var(--space-md); margin-bottom: var(--space-xl);">
+              <button class="btn btn-secondary" onclick="fetch('/api/logout', {method:'POST'}).then(()=>location.reload())">Sign out</button>
+            </div>
+
+            <h3>Quick Actions</h3>
+            <div class="server-ip" style="margin-bottom: var(--space-xl);">
+              <div class="ip-box">
+                <span class="ip-label">Server IP:</span>
+                <code class="ip-address">{getServerAddress()}</code>
+                <button class="copy-btn" onclick="copyTextWithTooltip(this, 'mangosmp.org')" title="Copy IP">📋</button>
+              </div>
+              <div class="ip-box">
+                <span class="ip-label">Port:</span>
+                <code class="ip-address">{getServerPort()}</code>
+                <button class="copy-btn" onclick={`copyTextWithTooltip(this, '${getServerPort()}')`} title="Copy Port">📋</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap: var(--space-md);">
+              <a href="/wiki/commands" class="btn btn-secondary">Commands Reference</a>
+              <a href="/wiki" class="btn btn-secondary">Wiki Home</a>
+              <a href="{serverConfig.discord}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Open Discord</a>
+            </div>
+
+            <h3 style="margin-top: var(--space-2xl);">Users & Roles</h3>
+            <div id="staff-users" style="margin-bottom: var(--space-xl);"></div>
+
+            <script>
+              async function loadUsers() {
+                const res = await fetch('/api/staff/users');
+                const data = await res.json();
+                const root = document.getElementById('staff-users');
+                if (!data.ok) { root.textContent = 'Failed to load users'; return; }
+                const roles = data.rolesAvailable && Array.isArray(data.rolesAvailable) ? data.rolesAvailable : ['Founder','Development Access','Admin','Moderator','Helper'];
+                let html = '';
+                html += '<table style="width:100%; border-collapse: collapse;">';
+                html += '<thead><tr><th style="text-align:left; padding:.5rem;">User</th><th style="text-align:left; padding:.5rem;">Roles</th>' + (data.isFounder ? '<th style="padding:.5rem;">Actions</th>' : '') + '</tr></thead>';
+                html += '<tbody>';
+                for (const u of data.users) {
+                  html += '<tr style="border-top:1px solid var(--border-color);">';
+                  html += `<td style="padding:.5rem;">${u.username}${u.username===data.me?' (you)':''}</td>`;
+                  if (data.isFounder) {
+                    html += '<td style="padding:.5rem;">' + roles.map(r => {
+                      const checked = u.roles.includes(r) ? 'checked' : '';
+                      return `<label style="margin-right:.5rem;"><input type=checkbox data-user="${u.username}" value="${r}" ${checked}> ${r}</label>`;
+                    }).join('') + '</td>';
+                  } else {
+                    html += `<td style="padding:.5rem; color: var(--text-secondary);">${u.roles.join(', ')}</td>`;
+                  }
+                  if (data.isFounder) {
+                    const disableRemove = u.username===data.me ? 'disabled' : '';
+                    html += `<td style="padding:.5rem;"><button class="btn btn-secondary" data-remove="${u.username}" ${disableRemove}>Remove</button></td>`;
+                  }
+                  html += '</tr>';
+                }
+                html += '</tbody></table>';
+                if (data.isFounder) {
+                  html += '<div style="margin-top:1rem; display:flex; flex-wrap:wrap; gap:.5rem; align-items:flex-end;">'
+                        + '<div><label>New username<br><input id="new-username" style="padding:.5rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);"></label></div>'
+                        + '<div><label>Password<br><input id="new-password" type="password" style="padding:.5rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);"></label></div>'
+                        + '<div><label>Roles (comma)<br><input id="new-roles" placeholder="Moderator,Helper" style="padding:.5rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);"></label></div>'
+                        + '<button id="btn-add" class="btn btn-primary">Add user</button>'
+                        + '<span id="users-msg" style="margin-left:.5rem; color: var(--text-secondary);"></span>'
+                        + '</div>';
+                }
+                root.innerHTML = html;
+                if (data.isFounder) {
+                  // Role change handlers
+                  root.querySelectorAll('input[type=checkbox][data-user]')?.forEach(cb => {
+                    cb.addEventListener('change', async () => {
+                      const user = cb.getAttribute('data-user');
+                      const values = Array.from(root.querySelectorAll(`input[type=checkbox][data-user="${user}"]:checked`)).map(el=>el.value);
+                      const r = await fetch('/api/staff/users', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'setRoles', username:user, roles: values }) });
+                      if (!r.ok) { alert('Failed to update roles'); loadUsers(); }
+                    });
+                  });
+                  // Remove handlers
+                  root.querySelectorAll('button[data-remove]')?.forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                      const user = btn.getAttribute('data-remove');
+                      if (!confirm(`Remove user ${user}?`)) return;
+                      const r = await fetch('/api/staff/users', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'removeUser', username:user }) });
+                      if (r.ok) loadUsers(); else alert('Failed to remove user');
+                    });
+                  });
+                  // Add user
+                  document.getElementById('btn-add')?.addEventListener('click', async () => {
+                    const u = (document.getElementById('new-username') as HTMLInputElement).value.trim();
+                    const p = (document.getElementById('new-password') as HTMLInputElement).value;
+                    const rs = (document.getElementById('new-roles') as HTMLInputElement).value.split(',').map(s=>s.trim()).filter(Boolean);
+                    if (!u || !p) { alert('Username and password required'); return; }
+                    const r = await fetch('/api/staff/users', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'addUser', username:u, password:p, roles:rs }) });
+                    if (r.ok) loadUsers(); else alert('Failed to add user');
+                  });
+                }
+                // Roles Available editor (Founder only)
+                if (data.isFounder) {
+                  const container = document.createElement('div');
+                  container.style.marginTop = '1.25rem';
+                  const ta = document.createElement('textarea');
+                  ta.style.width = '100%';
+                  ta.style.minHeight = '70px';
+                  ta.style.padding = '.6rem';
+                  ta.style.borderRadius = '8px';
+                  ta.style.border = '1px solid var(--border-color)';
+                  ta.style.background = 'var(--bg-tertiary)';
+                  ta.style.color = 'var(--text-primary)';
+                  ta.value = roles.join(', ');
+                  const save = document.createElement('button');
+                  save.className = 'btn btn-secondary';
+                  save.textContent = 'Save role list';
+                  save.style.marginTop = '.5rem';
+                  save.addEventListener('click', async () => {
+                    const list = ta.value.split(',').map(s=>s.trim()).filter(Boolean);
+                    const r = await fetch('/api/staff/users', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'setRolesAvailable', roles:list }) });
+                    if (r.ok) loadUsers(); else alert('Failed to save roles');
+                  });
+                  container.append('Available roles (comma-separated):', ta, save);
+                  root.append(container);
+                }
+              }
+              loadUsers();
+            </script>
+
+            <h3 style="margin-top: var(--space-2xl);">Guidelines</h3>
+            <ul style="margin-left: 1.25rem; color: var(--text-secondary);">
+              <li>Handle reports respectfully and keep records where appropriate.</li>
+              <li>Use warnings before punitive actions when reasonable.</li>
+              <li>Follow the server rules and escalation policy.</li>
+            </ul>
+          </article>
+        ) : (
+          <article class="wiki-card">
+            <h2 class="section-title">Staff Login</h2>
+            <form action="/api/login?redirect=/admin" method="POST" style="display:grid; gap: var(--space-md); max-width: 420px;">
+              <label>
+                <span style="display:block; margin-bottom:.25rem;">Username</span>
+                <input type="text" name="username" required autocomplete="username" style="width:100%; padding:.6rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);" />
+              </label>
+              <label>
+                <span style="display:block; margin-bottom:.25rem;">Password</span>
+                <input type="password" name="password" required autocomplete="current-password" style="width:100%; padding:.6rem; border-radius:8px; border:1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary);" />
+              </label>
+              <button type="submit" class="btn btn-primary">Sign in</button>
+              <p id="login-error" style="color: var(--warning-color); display:none;"></p>
+            </form>
+            <script>
+              const err = document.getElementById('login-error');
+              const q = new URLSearchParams(location.search);
+              const bad = q.get('login');
+              if (bad === 'failed') { err.textContent = 'Invalid username or password.'; err.style.display = 'block'; }
+              if (bad === 'missing') { err.textContent = 'Please enter both username and password.'; err.style.display = 'block'; }
+            </script>
+          </article>
+        )}
+      </section>
+    </main>
+
+    <Footer serverStatus={{ online: false, players: { online: 0, max: serverConfig.maxPlayers }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
+
+    <Navigation />
+  <script type="module" src="/scripts/main.js" defer></script>
+  </body>
+  </html>

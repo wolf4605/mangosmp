@@ -16,6 +16,7 @@ import react from '@astrojs/react';
 // https://astro.build/config
 export default defineConfig({
   adapter: vercel(),
+  output: 'static',
   integrations: [react()],
   // Disable the Astro Dev Toolbar across this project
   devToolbar: {

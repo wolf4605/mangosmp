@@ -1,0 +1,4 @@
+---
+import Page from './wiki/ordersystem.astro';
+---
+<Page />
