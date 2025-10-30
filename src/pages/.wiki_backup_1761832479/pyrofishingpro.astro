@@ -1,0 +1,75 @@
+---
+import Navigation from '../../components/Navigation.astro';
+import Footer from '../../components/Footer.astro';
+import { serverConfig } from '../../config/server';
+
+export const metadata = {
+  title: `Fishing - ${serverConfig.name} Wiki`,
+  description: `Advanced fishing with custom fish, baits, and tournaments.`
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{metadata.title}</title>
+    <meta name="description" content={metadata.description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/main.css" />
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav">
+        <div class="nav-container">
+          <div class="nav-brand">
+            <div class="logo">
+              <img src="/logo_large.png" alt="Mango SMP Logo" class="logo-icon" loading="lazy" decoding="async">
+              <span class="logo-text">{serverConfig.name}</span>
+            </div>
+          </div>
+          <div class="nav-menu" id="nav-menu">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#features" class="nav-link">Features</a>
+            <a href="/#rules" class="nav-link">Rules</a>
+            <a href="/#community" class="nav-link">Community</a>
+            <a href="/#join" class="nav-link">Join Server</a>
+            <a href="/wiki" class="nav-link">Wiki</a>
+            <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer">Shop</a>
+          </div>
+          <div class="nav-toggle" id="nav-toggle">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container page-main">
+      <nav class="breadcrumbs">
+        <a href="/wiki">Wiki</a>
+        <span>/</span>
+        <span>Fishing</span>
+      </nav>
+
+      <div class="wiki-card">
+        <h1 class="section-title">Fishing</h1>
+        <p>Catch custom fish, complete fishing contracts, and participate in tournaments.</p>
+
+        <h3>Commands</h3>
+        <ul class="info-list">
+          <li><strong>/fish menu</strong><span>Open the fishing menu</span></li>
+          <li><strong>/fish shop</strong><span>Sell fish for money</span></li>
+          <li><strong>/fish gut</strong><span>Gut your fishes</span></li>
+          <li><strong>/fish skills</strong><span>View your fishing skills</span></li>
+        </ul>
+      </div>
+    </main>
+
+    <Footer serverStatus={{ online: false, players: { online: 0, max: 0 }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
+    <Navigation />
+    <script type="module" src="/scripts/main.js"></script>
+  </body>
+</html>

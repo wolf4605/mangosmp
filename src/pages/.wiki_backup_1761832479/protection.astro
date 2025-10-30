@@ -1,0 +1,77 @@
+---
+import Navigation from '../../components/Navigation.astro';
+import Footer from '../../components/Footer.astro';
+import { serverConfig } from '../../config/server';
+
+export const metadata = {
+  title: `Grief Protection - ${serverConfig.name} Wiki`,
+  description: `Claim land to protect your builds and trust friends.`
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{metadata.title}</title>
+    <meta name="description" content={metadata.description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/main.css" />
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav">
+        <div class="nav-container">
+          <div class="nav-brand">
+            <div class="logo">
+              <img src="/logo_large.png" alt="Mango SMP Logo" class="logo-icon" loading="lazy" decoding="async">
+              <span class="logo-text">{serverConfig.name}</span>
+            </div>
+          </div>
+          <div class="nav-menu" id="nav-menu">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#features" class="nav-link">Features</a>
+            <a href="/#rules" class="nav-link">Rules</a>
+            <a href="/#community" class="nav-link">Community</a>
+            <a href="/#join" class="nav-link">Join Server</a>
+            <a href="/wiki" class="nav-link">Wiki</a>
+            <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer">Shop</a>
+          </div>
+          <div class="nav-toggle" id="nav-toggle">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container page-main">
+      <nav class="breadcrumbs">
+        <a href="/wiki">Wiki</a>
+        <span>/</span>
+        <span>Grief Protection</span>
+      </nav>
+
+      <div class="wiki-card">
+        <h1 class="section-title">Grief Protection</h1>
+        <p>Claim land to protect your builds from grief. Trust friends, manage permissions, and keep your base safe.</p>
+
+        <h3>Common Commands</h3>
+        <ul class="info-list">
+          <li><strong>Right-click with wooden shovel</strong><span>Create or resize a claim</span></li>
+          <li><strong>/trust &lt;player&gt;</strong><span>Allow a player to build in your claim</span></li>
+          <li><strong>/containertrust &lt;player&gt;</strong><span>Allow chest/furnace use</span></li>
+          <li><strong>/accesstrust &lt;player&gt;</strong><span>Allow use of buttons/doors</span></li>
+          <li><strong>/abandonclaim</strong><span>Delete the claim you’re standing in</span></li>
+          <li><strong>/claimslist</strong><span>View your claims</span></li>
+        </ul>
+      </div>
+    </main>
+
+    <Footer serverStatus={{ online: false, players: { online: 0, max: 0 }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
+    <Navigation />
+    <script type="module" src="/scripts/main.js"></script>
+  </body>
+</html>
