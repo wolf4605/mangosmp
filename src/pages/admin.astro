@@ -295,7 +295,7 @@ export const metadata = {
                   currentSlug = slug;
                   const frame = document.getElementById('wiki-preview');
                   const show = (document.getElementById('toggle-preview')).checked;
-                  if (frame && show) frame.src = `/wiki/${slug}?t=${Date.now()}`;
+                  if (frame && show) frame.src = `/${slug}?t=${Date.now()}`;
                   (document.getElementById('btn-save')).onclick = async () => {
                     const content = (document.getElementById('wiki-content')).value;
                     const r2 = await fetch('/api/wiki/save', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ slug, content }) });
@@ -304,7 +304,7 @@ export const metadata = {
                     if (ok) {
                       const show = (document.getElementById('toggle-preview')).checked;
                       const frame = document.getElementById('wiki-preview');
-                      if (frame && show) frame.src = `/wiki/${slug}?t=${Date.now()}`;
+                      if (frame && show) frame.src = `/${slug}?t=${Date.now()}`;
                     }
                   };
                   (document.getElementById('btn-delete')).onclick = async () => {
@@ -332,10 +332,10 @@ export const metadata = {
                 const show = (document.getElementById('toggle-preview')).checked;
                 if (!frame) return;
                 frame.style.display = show ? 'block' : 'none';
-                if (show && currentSlug) frame.src = `/wiki/${currentSlug}?t=${Date.now()}`;
+                if (show && currentSlug) frame.src = `/${currentSlug}?t=${Date.now()}`;
               });
               (document.getElementById('btn-open'))?.addEventListener('click', () => {
-                if (currentSlug) window.open(`/wiki/${currentSlug}`, '_blank');
+                if (currentSlug) window.open(`/${currentSlug}`, '_blank');
               });
             </script>
           </article>
