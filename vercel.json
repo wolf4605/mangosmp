@@ -10,6 +10,10 @@
   "routes": [
     { "handle": "filesystem" }
   ],
+  "redirects": [
+    { "source": "/wiki/:slug", "destination": "/:slug", "permanent": true },
+    { "source": "/wiki/:slug/", "destination": "/:slug", "permanent": true }
+  ],
   "github": {
     "silent": false
   }
