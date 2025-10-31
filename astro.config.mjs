@@ -16,7 +16,8 @@ import react from '@astrojs/react';
 // https://astro.build/config
 export default defineConfig({
   adapter: vercel(),
-  output: 'static',
+  // Use server output so API routes under src/pages/api work on Vercel Functions
+  output: 'server',
   integrations: [react()],
   // Disable the Astro Dev Toolbar across this project
   devToolbar: {

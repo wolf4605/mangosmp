@@ -10,6 +10,214 @@
 				"cache-control": "public, max-age=31536000, immutable"
 			},
 			"continue": true
+		},
+		{
+			"src": "^/_server-islands/([^/]+?)/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/_image/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/admin/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/login/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/logout/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/staff/roles/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/staff/users/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/wiki/create/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/wiki/delete/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/wiki/get/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/wiki/list/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/api/wiki/save/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/auctions/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/betterrtp/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/commands/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/community-progression/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/cosmetics/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/cosmetics-social/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/crates-vouchers/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/daily-rewards/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/economy/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/economy-trading/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/excellentenchants/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/free-perks/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/gameplay/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/getting-started/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/gsit/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/interactivechat/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/interface/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/jobs/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/leaderboards/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/menus/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/multiverse/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/mypet/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/ordersystem/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/pets-activities/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/playerwarps/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/playtime/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/protection/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/pyrofishingpro/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/quests/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/shops/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/staff/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/stats/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/travel/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/ui-menus/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/USEFOREXPANDINGPROTECTION/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/voting/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/wiki/([^/]+?)/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/wiki/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/worlds-travel/?$",
+			"dest": "_render"
+		},
+		{
+			"src": "^/$",
+			"dest": "_render"
 		}
 	]
 }
