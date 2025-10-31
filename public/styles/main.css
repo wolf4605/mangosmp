@@ -197,8 +197,8 @@ h4 {
 p {
   margin-bottom: var(--space-md);
   color: var(--text-secondary);
-  font-size: 1.05rem;
-  line-height: 1.7; /* slightly more comfortable to read */
+  font-size: 1rem;
+  line-height: 1.65; /* slightly tighter for a compact, tasteful look */
 }
 
 /* Link styles with hover effects */
@@ -722,6 +722,13 @@ main {
   font-size: 1.2rem;
 }
 
+/* Compact button variant for inline card actions */
+.btn-small {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.95rem;
+  border-radius: 8px;
+}
+
 /* Button icon styling */
 .btn-icon {
   display: inline-flex;
@@ -878,6 +885,40 @@ p .ip-address {
   border-color: var(--primary-color);
 }
 
+/* Compact wiki subpage tweaks (smaller boxes and left-aligned subtitle) */
+.wiki-card {
+  /* slightly tighter padding for wiki pages so inner cards feel smaller */
+  padding: var(--space-xl);
+}
+
+.wiki-card .section-subtitle {
+  max-width: 900px;
+  margin: 0 0 var(--space-lg) 0; /* remove auto-centering */
+  text-align: left; /* ensure text starts at the left edge */
+  color: var(--text-secondary);
+}
+
+.wiki-card .info-card {
+  /* reduce inner card padding and radius to make boxes smaller */
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+  border: 1px solid var(--border-color);
+}
+
+.wiki-card .info-card h3 {
+  color: var(--text-accent);
+  margin-bottom: calc(var(--space-xs));
+  font-size: 1.05rem;
+}
+
+.wiki-card .info-card p {
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.98rem;
+}
+
 /* Tighter heading spacing inside wiki cards */
 .wiki-card h3 {
   margin-bottom: var(--space-sm);
@@ -990,7 +1031,7 @@ p .ip-address {
 /* Feature card styling */
 .feature-card {
   background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-  padding: var(--space-2xl);
+  padding: var(--space-xl);
   border-radius: var(--radius-xl);
   border: 1px solid rgba(255,255,255,0.1);
   text-align: center;
@@ -1021,6 +1062,26 @@ p .ip-address {
 
 .feature-card:hover::before {
   transform: scaleX(1);
+}
+
+/* Tasteful accent for the Voice Chat feature card */
+.feature-card-voice {
+  background: linear-gradient(180deg, rgba(52,152,219,0.06), rgba(255,255,255,0.01));
+  border: 1px solid rgba(52,152,219,0.12);
+}
+.feature-card-voice .feature-title {
+  color: var(--info-color);
+}
+.feature-card-voice .feature-icon svg {
+  width: 56px;
+  height: 56px;
+  fill: linear-gradient(90deg, var(--primary-color), var(--accent-color)); /* fallback fill ignored by browsers but kept for intent */
+  color: var(--primary-color);
+  filter: drop-shadow(0 6px 18px rgba(52,152,219,0.12));
+}
+.feature-card-voice .feature-description {
+  color: var(--text-secondary);
+  font-size: 0.98rem;
 }
 
 /* Feature icon styling */
@@ -1073,7 +1134,7 @@ p .ip-address {
 }
 
 .feature-title {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 700;
   margin-bottom: var(--space-md);
   color: var(--text-primary);
@@ -1081,8 +1142,8 @@ p .ip-address {
 
 .feature-description {
   color: var(--text-secondary);
-  line-height: 1.6;
-    font-size: 1rem;
+  line-height: 1.55;
+  font-size: 0.95rem;
 }
 
 /* ===== SERVER INFO SECTION ===== */
@@ -1106,6 +1167,27 @@ p .ip-address {
   border-radius: var(--radius-xl);
   border: 1px solid rgba(255,255,255,0.1);
   transition: all var(--transition-normal);
+}
+
+/* Card action area (buttons) */
+.info-card .card-actions {
+  margin-top: var(--space-md);
+}
+
+.download-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.download-btn::before {
+  /* small download arrow icon using CSS content fallback (visual hint) */
+  content: "\2193"; /* downward arrow glyph */
+  display: inline-block;
+  font-size: 1.05rem;
+  transform: translateY(-1px);
+  color: var(--text-primary);
 }
 
 .info-card:hover {
@@ -1182,6 +1264,10 @@ p .ip-address {
 .rules {
   background: var(--bg-secondary);
   position: relative;
+  /* add breathing room below the rules cards so they don't touch the next section */
+  padding-bottom: var(--space-3xl);
+  /* pull the rules block up slightly so it sits closer to the previous section */
+  margin-top: -10px; /* user requested 10px */
 }
 
 .rules::before {
@@ -1270,6 +1356,64 @@ p .ip-address {
   color: var(--text-secondary);
   line-height: 1.6;
   margin-bottom: 0;
+}
+
+/* ===== RULES PAGE TWEAKS ===== */
+/* Specific adjustments to make the /rules page more compact and card-like
+   without affecting other info-lists or rules components used elsewhere. */
+.rules-page .section-subtitle {
+  max-width: 900px;
+  margin: 0 0 var(--space-lg) 0;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.rules-page .section-title {
+  display: inline-block; /* keep underline width matched to the text */
+}
+
+.rules-page .info-list {
+  display: block;
+  margin-top: var(--space-lg);
+}
+
+
+.rules-page .info-list li {
+  border: none; /* remove dividing line around overall list items */
+  padding: 0;
+  margin-bottom: var(--space-md); /* tighter spacing between cards */
+}
+
+.rules-page .info-card {
+  padding: var(--space-md); /* reduced padding to make cards more compact */
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.rules-page .info-card h3 {
+  color: var(--text-accent);
+  margin-bottom: calc(var(--space-xs));
+  font-size: 1.05rem;
+}
+
+.rules-page .info-card p {
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.98rem;
+}
+
+.rules-page .info-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255,107,53,0.85);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.40);
+}
+
+.rules-page .section-title {
+  margin-bottom: var(--space-md);
 }
 
 /* ===== COMMUNITY SECTION ===== */

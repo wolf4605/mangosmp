@@ -1,0 +1,183 @@
+---
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import { serverConfig } from '../config/server';
+
+export const metadata = {
+  title: `Rules - ${serverConfig.name} Wiki`,
+  description: `Server rules and conduct guidelines for ${serverConfig.name}`
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{metadata.title}</title>
+    <meta name="description" content={metadata.description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/main.css" />
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav">
+        <div class="nav-container">
+          <div class="nav-brand">
+            <div class="logo">
+              <img src="/logo_large.png" alt="Mango SMP Logo" class="logo-icon" loading="lazy" decoding="async">
+              <span class="logo-text">{serverConfig.name}</span>
+            </div>
+          </div>
+          <div class="nav-menu" id="nav-menu">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/#features" class="nav-link">Features</a>
+            <a href="/rules" class="nav-link">Rules</a>
+            <a href="/#community" class="nav-link">Community</a>
+            <a href="/#join" class="nav-link">Join Server</a>
+            <a href="/wiki" class="nav-link">Wiki</a>
+            <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer">Shop</a>
+          </div>
+          <div class="nav-toggle" id="nav-toggle">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container page-main">
+      <nav class="breadcrumbs">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Rules</span>
+      </nav>
+
+  <div class="wiki-card rules-page">
+        <h1 class="section-title">Server Rules</h1>
+        <p class="section-subtitle">A concise list of rules. Each one below is its own box, simple and clear.</p>
+
+        <ul class="info-list force-dividers" aria-label="Server rules list">
+          <li>
+            <div class="info-card">
+              <h3>Chat Abuse &amp; Inappropriate Content</h3>
+              <p>Any kind of spam, arguments, uncomfortable topics, or inappropriate content is not allowed. See our Player Content Guidelines for details.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>Advertising</h3>
+              <p>Advertising other Minecraft servers/realms, Discord servers, or real-world personal advertisements is not allowed.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>Player Safety</h3>
+              <p>Behavior that endangers a player's safety or privacy is forbidden, including doxing, sharing personal/account info, or harassment. In-game links are limited to Mangosmp.org and approved streamers.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>No Staff Impersonation</h3>
+              <p>Do not claim to be staff or change your name/rank to resemble staff or official accounts.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>Keep Conversations in English</h3>
+              <p>Please use English in public chat (local chat and DMs may be in other languages as needed).</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>No Punishment Evasion</h3>
+              <p>Ban/mute evasion or using alternate accounts to avoid punishment is strictly prohibited.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>No Griefing</h3>
+              <p>Do not grief. This includes claiming around others' claims to disrupt gameplay or intentionally moving players to their death.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>No Duplicating</h3>
+              <p>Item duplication (TNT, carpet, etc.) is strictly forbidden and will receive severe punishment.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>No Exploiting Bugs</h3>
+              <p>Do not abuse glitches or bugs. Report them to staff instead of exploiting.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>No Unfair Advantage / Modified Clients</h3>
+              <p>Using mods/clients that give an unfair advantage (xray, autoclickers, killaura, baritone, etc.) is bannable. Staff will judge allowed clients.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>No Lag Machines or Server Disruption</h3>
+              <p>Intentionally causing lag or otherwise disrupting server performance is not tolerated.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>No Trap Setups</h3>
+              <p>Traps that unfairly kill or exploit players (TP traps, excessive machine traps) are not allowed.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>Respect Players &amp; Staff</h3>
+              <p>Harassment, hate speech, or targeted bullying will result in removal. Do not argue excessively with staff — use the proper appeal channels on Discord.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>No Spamming or Advertising</h3>
+              <p>Unwanted spam, self-promotion, or advertising other servers is forbidden.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>Keep Chat Appropriate</h3>
+              <p>No excessive swearing, NSFW content, or other inappropriate messages in public chat.</p>
+            </div>
+          </li>
+
+          <li>
+            <div class="info-card">
+              <h3>Penalties &amp; Appeals</h3>
+              <p>Penalties range from warnings to temporary or permanent bans depending on severity. To appeal a punishment please contact staff on our Discord and follow the appeal process there.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+    </main>
+
+    <Footer serverStatus={{ online: false, players: { online: 0, max: 0 }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
+
+    <Navigation />
+  <script type="module" src="/scripts/main.js"></script>
+  </body>
+</html>
