@@ -1072,12 +1072,17 @@ p .ip-address {
 .feature-card-voice .feature-title {
   color: var(--info-color);
 }
+.feature-card-voice .feature-icon {
+  /* ensure no background or glow behind the inline headphone SVG */
+  background: transparent;
+}
 .feature-card-voice .feature-icon svg {
   width: 56px;
   height: 56px;
-  fill: linear-gradient(90deg, var(--primary-color), var(--accent-color)); /* fallback fill ignored by browsers but kept for intent */
+  fill: currentColor;
   color: var(--primary-color);
-  filter: drop-shadow(0 6px 18px rgba(52,152,219,0.12));
+  /* remove drop-shadow / glow so the icon appears clean on the card */
+  filter: none;
 }
 .feature-card-voice .feature-description {
   color: var(--text-secondary);
@@ -1090,42 +1095,42 @@ p .ip-address {
   border: 1px solid rgba(255,107,53,0.08);
 }
 .feature-card-protection .feature-title { color: rgba(255,107,53,1); }
-.feature-card-protection .feature-icon { box-shadow: 0 6px 18px rgba(255,107,53,0.06); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 .feature-card-economy {
   background: linear-gradient(180deg, rgba(39,174,96,0.03), rgba(255,255,255,0.01));
   border: 1px solid rgba(39,174,96,0.08);
 }
 .feature-card-economy .feature-title { color: rgba(39,174,96,1); }
-.feature-card-economy .feature-icon { box-shadow: 0 6px 18px rgba(39,174,96,0.06); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 .feature-card-freeperks {
   background: linear-gradient(180deg, rgba(243,156,18,0.03), rgba(255,255,255,0.01));
   border: 1px solid rgba(243,156,18,0.08);
 }
 .feature-card-freeperks .feature-title { color: rgba(243,156,18,1); }
-.feature-card-freeperks .feature-icon { box-shadow: 0 6px 18px rgba(243,156,18,0.06); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 .feature-card-travel {
   background: linear-gradient(180deg, rgba(155,89,182,0.03), rgba(255,255,255,0.01));
   border: 1px solid rgba(155,89,182,0.08);
 }
 .feature-card-travel .feature-title { color: rgba(155,89,182,1); }
-.feature-card-travel .feature-icon { box-shadow: 0 6px 18px rgba(155,89,182,0.06); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 .feature-card-gameplay {
   background: linear-gradient(180deg, rgba(192,57,43,0.03), rgba(255,255,255,0.01));
   border: 1px solid rgba(192,57,43,0.08);
 }
 .feature-card-gameplay .feature-title { color: rgba(192,57,43,1); }
-.feature-card-gameplay .feature-icon { box-shadow: 0 6px 18px rgba(192,57,43,0.06); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 .feature-card-cosmetics {
   background: linear-gradient(180deg, rgba(255,105,180,0.03), rgba(255,255,255,0.01));
   border: 1px solid rgba(255,105,180,0.08);
 }
 .feature-card-cosmetics .feature-title { color: rgba(255,105,180,1); }
-.feature-card-cosmetics .feature-icon { box-shadow: 0 6px 18px rgba(255,105,180,0.06); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 /* voice kept as-is (blue tint) */
 
@@ -1134,35 +1139,35 @@ p .ip-address {
   border: 1px solid rgba(52,152,219,0.06);
 }
 .feature-card-servermap .feature-title { color: rgba(52,152,219,1); }
-.feature-card-servermap .feature-icon { box-shadow: 0 6px 18px rgba(52,152,219,0.05); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 .feature-card-graves {
   background: linear-gradient(180deg, rgba(127,140,141,0.02), rgba(255,255,255,0.01));
   border: 1px solid rgba(127,140,141,0.06);
 }
 .feature-card-graves .feature-title { color: rgba(127,140,141,1); }
-.feature-card-graves .feature-icon { box-shadow: 0 6px 18px rgba(127,140,141,0.05); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 .feature-card-donation {
   background: linear-gradient(180deg, rgba(241,196,15,0.03), rgba(255,255,255,0.01));
   border: 1px solid rgba(241,196,15,0.08);
 }
 .feature-card-donation .feature-title { color: rgba(241,196,15,1); }
-.feature-card-donation .feature-icon { box-shadow: 0 6px 18px rgba(241,196,15,0.06); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 .feature-card-interface {
   background: linear-gradient(180deg, rgba(52,73,94,0.02), rgba(255,255,255,0.01));
   border: 1px solid rgba(52,73,94,0.06);
 }
 .feature-card-interface .feature-title { color: rgba(52,73,94,1); }
-.feature-card-interface .feature-icon { box-shadow: 0 6px 18px rgba(52,73,94,0.05); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 .feature-card-stats {
   background: linear-gradient(180deg, rgba(26,188,156,0.02), rgba(255,255,255,0.01));
   border: 1px solid rgba(26,188,156,0.06);
 }
 .feature-card-stats .feature-title { color: rgba(26,188,156,1); }
-.feature-card-stats .feature-icon { box-shadow: 0 6px 18px rgba(26,188,156,0.05); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 /* Feature icon styling */
 .feature-icon {
