@@ -3,7 +3,7 @@ import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import WikiSidebar from '../components/WikiSidebar.astro';
 import { serverConfig } from '../config/server';
-import { marked } from 'marked';
+import { parseFrontmatter } from '../utils/wikiHelpers';
 
 export const metadata = {
   title: `${serverConfig.name} Wiki`,
@@ -17,6 +17,35 @@ const clientCfg = {
   bedrockPort: serverConfig.bedrockPort,
 };
 const clientCfgJSON = JSON.stringify(clientCfg);
+
+const modules = import.meta.glob('../wiki_details/*.md', { eager: true, as: 'raw' });
+const wikiPages = Object.entries(modules).map(([file, raw]) => {
+    const slug = file.split('/').pop()?.replace('.md', '');
+    const { frontmatter } = parseFrontmatter(String(raw || ''));
+    const title = frontmatter.title || slug?.split('-').map(w=> w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+    const weight = frontmatter.weight !== undefined ? Number(frontmatter.weight) : 1000;
+    const hidden = frontmatter.hidden === true || frontmatter.hidden === 'true';
+    const category = frontmatter.category || 'Other';
+    const description = frontmatter.description || '';
+    return { slug, title, weight, hidden, category, description };
+})
+.filter(page => !page.hidden)
+.sort((a,b) => {
+    if ((a.weight||0) !== (b.weight||0)) return (a.weight||0) - (b.weight||0);
+    return a.title.localeCompare(b.title);
+});
+
+const categories = [...new Set(wikiPages.map(p => p.category))].sort();
+const pagesByCategory = {};
+categories.forEach(cat => {
+    const categoryPages = wikiPages.filter(p => p.category === cat);
+    // Sort pages within each category by weight, then by title
+    categoryPages.sort((a, b) => {
+        if ((a.weight || 0) !== (b.weight || 0)) return (a.weight || 0) - (b.weight || 0);
+        return a.title.localeCompare(b.title);
+    });
+    pagesByCategory[cat] = categoryPages;
+});
 ---
 
 <!DOCTYPE html>
@@ -26,130 +55,435 @@ const clientCfgJSON = JSON.stringify(clientCfg);
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{metadata.title}</title>
     <meta name="description" content={metadata.description}>
+    <!-- Favicon and app icons -->
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/logo.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles/index.css">
     <style>
       :root {
-        --sidebar-width: 280px;
-        --content-width: 800px;
-        --spacing-lg: 2rem;
-        --spacing-md: 1rem;
-        --radius-lg: 12px;
-        --radius-md: 8px;
-        --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --sidebar-width: 260px;
+        --toc-sidebar-width: 220px;
+        --content-width: 900px;
+        --space-lg: 3rem;
+        --space-md: 1.5rem;
+        --space-sm: 0.75rem;
+        --space-xs: 0.5rem;
+        --radius-md: 6px;
+        --radius-sm: 4px;
+        --nav-height: 64px;
+        --nav-mobile-height: 56px;
+      }
+
+      body {
+        padding-top: calc(var(--nav-height) + 36px);
+        background: var(--bg-primary, #0d1117);
+      }
+
+      /* Smooth scrolling for anchor links */
+      * {
+        scroll-margin-top: 6rem;
+      }
+
+      /* Ensure header styles are not overridden */
+      .header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: var(--nav-height, 64px) !important;
+        z-index: 1000 !important;
+        background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(45, 45, 45, 0.95) 100%) !important;
+        backdrop-filter: blur(12px) saturate(180%) !important;
+        border-bottom: 1px solid rgba(255, 107, 53, 0.2) !important;
+        box-shadow: 0 1px 3px rgba(255, 107, 53, 0.1) !important;
+      }
+
+      .nav {
+        padding: 0 !important;
+        height: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+
+      .nav-container {
+        max-width: 1400px !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        padding: 0 var(--space-lg, 1.5rem) !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        height: 100% !important;
+      }
+
+      .nav-menu {
+        display: flex !important;
+        gap: 0.25rem !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex-wrap: nowrap !important;
+      }
+
+      .nav-link {
+        color: rgba(230, 237, 243, 0.7) !important;
+        font-family: var(--font-primary, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif) !important;
+        font-weight: 500 !important;
+        font-size: 0.875rem !important;
+        padding: 0.5rem 0.75rem !important;
+        border-radius: 6px !important;
+        transition: all 0.15s ease !important;
+        white-space: nowrap !important;
+        text-decoration: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+      }
+
+      .nav-brand,
+      .logo,
+      .logo-text {
+        font-family: var(--font-display, 'Bungee', 'Inter', sans-serif) !important;
+      }
+      
+      .nav-link {
+        font-family: var(--font-display, 'Bungee', 'Inter', sans-serif) !important;
+      }
+
+      .nav-link:hover {
+        color: var(--text-primary, #e6edf3) !important;
+        background-color: rgba(255, 107, 53, 0.15) !important;
+      }
+
+      .nav-toggle {
+        display: none !important;
+        flex-direction: column !important;
+        cursor: pointer !important;
+        gap: 6px !important;
+      }
+
+      .bar {
+        width: 25px !important;
+        height: 3px !important;
+        background-color: var(--text-primary, #e6edf3) !important;
+        transition: all 0.2s ease !important;
+        border-radius: 4px !important;
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding-top: var(--nav-mobile-height);
+        }
+
+        .header {
+          height: var(--nav-mobile-height) !important;
+        }
+
+        .nav-toggle {
+          display: flex !important;
+          gap: 5px !important;
+          padding: 0.5rem !important;
+          margin-left: 0.5rem !important;
+          border-radius: 6px !important;
+        }
+
+        .nav-toggle:hover {
+          background-color: rgba(110, 118, 129, 0.1) !important;
+        }
+
+        .nav-menu {
+          display: none !important;
+        }
+
+        .nav-menu.active {
+          display: flex !important;
+          flex-direction: column !important;
+          position: fixed !important;
+          top: var(--nav-mobile-height, 56px) !important;
+          left: 0 !important;
+          right: 0 !important;
+          background: linear-gradient(135deg, rgba(26, 26, 26, 0.98) 0%, rgba(45, 45, 45, 0.98) 100%) !important;
+          backdrop-filter: blur(12px) saturate(180%) !important;
+          padding: var(--space-md, 1rem) var(--space-lg, 1.5rem) !important;
+          border-top: 1px solid rgba(255, 107, 53, 0.2) !important;
+          gap: 0.25rem !important;
+          box-shadow: 0 4px 12px rgba(255, 107, 53, 0.15) !important;
+        }
+
+        .nav-menu.active .nav-link {
+          text-align: left !important;
+          padding: 0.75rem 1rem !important;
+          font-size: 0.9375rem !important;
+        }
+
+        .nav-menu.active .nav-link:hover {
+          background-color: rgba(255, 107, 53, 0.15) !important;
+        }
       }
 
       .wiki-layout {
         display: grid;
         grid-template-columns: var(--sidebar-width) 1fr;
-        gap: var(--spacing-lg);
-        max-width: calc(var(--sidebar-width) + var(--content-width) + var(--spacing-lg));
-        margin: var(--spacing-lg) auto;
-        padding: 0 var(--spacing-md);
+        gap: 4rem;
+        max-width: calc(var(--sidebar-width) + var(--content-width) + 4rem);
+        margin: 0 auto;
+        padding: 2rem var(--space-md);
         min-height: calc(100vh - 200px);
+        margin-top: 2rem;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: rgba(26, 26, 26, 0.5);
+        border-radius: 5px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 107, 53, 0.4);
+        border-radius: 5px;
+        transition: background 0.2s ease;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 107, 53, 0.6);
+      }
+
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 107, 53, 0.4) rgba(26, 26, 26, 0.5);
       }
 
       .wiki-content {
-        background: var(--bg-card);
-        padding: var(--space-lg);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-medium);
+        background: transparent;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+        max-width: var(--content-width);
+      }
+
+      .wiki-content-inner {
+        padding: 0;
+      }
+
+      .section-header {
+        margin-bottom: var(--space-lg);
+      }
+
+      .section-title {
+        color: var(--text-primary, #e6edf3);
+        font-size: 2.25rem;
+        margin: 0 0 var(--space-sm) 0;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+
+      .section-subtitle {
+        color: var(--text-secondary, rgba(230, 237, 243, 0.7));
+        font-size: 1.125rem;
+        margin: var(--space-sm) 0 0 0;
+        line-height: 1.6;
       }
 
       .wiki-overview {
         margin-top: var(--space-lg);
-        color: var(--text-secondary);
-        font-size: 1.1em;
-        line-height: 1.6;
+        color: var(--text-secondary, rgba(230, 237, 243, 0.8));
+        font-size: 1rem;
+        line-height: 1.75;
+        margin-bottom: var(--space-xl, 3rem);
       }
 
-      .featured-articles {
-        margin-top: calc(var(--spacing-lg) * 1.5);
+      .category-section {
+        margin-top: var(--space-xl, 3rem);
       }
 
-      .featured-articles h2 {
-        color: var(--primary-color);
-        font-size: 1.8em;
-        margin-bottom: var(--spacing-md);
+      .category-section:first-of-type {
+        margin-top: var(--space-lg);
       }
 
-      .article-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: var(--spacing-md);
-        margin-top: var(--spacing-md);
+      .category-title {
+        color: var(--text-primary, #e6edf3);
+        font-size: 1.25rem;
+        margin-bottom: var(--space-md);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        padding-bottom: var(--space-sm);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       }
 
-      .article-card {
-        background: var(--bg-card);
-        padding: var(--space-lg);
-        border-radius: var(--radius-md);
-        text-decoration: none;
-        color: inherit;
-        transition: all 0.3s ease;
-        border: 1px solid var(--border-color, rgba(0,0,0,0.1));
-      }
-
-      .article-card:hover {
-        transform: translateY(-4px);
-        box-shadow: var(--shadow-medium);
-        border-color: var(--primary-color);
-      }
-
-      .article-card h3 {
+      .wiki-page-list {
+        list-style: none;
+        padding: 0;
         margin: 0;
-        color: var(--primary-color);
-        font-size: 1.4em;
       }
 
-      .article-card p {
-        margin: 0.8rem 0 0;
-        font-size: 1em;
-        color: var(--text-secondary, rgba(255,255,255,0.75));
+      .wiki-page-item {
+        margin-bottom: var(--space-xs);
+      }
+
+      .wiki-page-link {
+        display: block;
+        padding: var(--space-sm) var(--space-md);
+        color: var(--text-secondary, rgba(230, 237, 243, 0.7));
+        text-decoration: none;
+        border-radius: var(--radius-sm);
+        transition: all 0.2s ease;
+        font-size: 0.9375rem;
         line-height: 1.5;
       }
 
-      .section-header {
-        margin-bottom: var(--spacing-lg);
+      .wiki-page-link:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-primary, #e6edf3);
+        transform: translateX(4px);
       }
 
-      .section-title {
-        color: var(--primary-color);
-        font-size: 2.5em;
-        margin: 0;
-        font-weight: 700;
+      .wiki-page-link .page-title {
+        font-weight: 500;
+        color: inherit;
       }
 
-      .section-subtitle {
-        color: var(--text-secondary, rgba(255,255,255,0.75));
-        font-size: 1.2em;
-        margin: 0.5rem 0 0;
+      .wiki-page-link .page-description {
+        font-size: 0.8125rem;
+        color: var(--text-secondary, rgba(230, 237, 243, 0.5));
+        margin-top: 2px;
+        display: block;
+      }
+
+      .wiki-page-link:hover .page-description {
+        color: var(--text-secondary, rgba(230, 237, 243, 0.7));
+      }
+
+      .wiki-intro {
+        max-width: 700px;
+        color: var(--text-secondary, rgba(230, 237, 243, 0.8));
+        font-size: 1.0625rem;
+        line-height: 1.75;
+        margin-bottom: var(--space-2xl, 3rem);
+      }
+
+      .wiki-cta {
+        margin-top: var(--space-2xl, 3rem);
+        display: flex;
+        justify-content: flex-start;
+      }
+
+      .wiki-button {
+        color: var(--text-primary, #e6edf3);
+        background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+        padding: 0.625rem 0.875rem;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        position: relative;
+        overflow: hidden;
+        font-weight: 600;
+        font-size: 0.875rem;
+        min-width: 180px;
+      }
+
+      .wiki-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, rgba(255, 107, 53, 0.6), rgba(243, 156, 18, 0.6));
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+        transform-origin: left;
+      }
+
+      .wiki-button::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.08), transparent);
+        transition: left 0.6s ease;
+      }
+
+      .wiki-button:hover {
+        background: rgba(255, 107, 53, 0.06);
+        border-color: rgba(255, 107, 53, 0.2);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(255, 107, 53, 0.15);
+      }
+
+      .wiki-button:hover::before {
+        transform: scaleX(1);
+      }
+
+      .wiki-button:hover::after {
+        left: 100%;
+      }
+
+      .wiki-button .button-text {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary, #e6edf3);
+        line-height: 1.4;
+      }
+
+      .wiki-button .button-arrow {
+        font-size: 0.9375rem;
+        transition: transform 0.3s ease;
+        flex-shrink: 0;
+        color: rgba(255, 107, 53, 0.7);
+        display: inline-block;
+      }
+
+      .wiki-button:hover .button-arrow {
+        transform: translateX(4px);
+        color: rgba(255, 107, 53, 0.9);
       }
 
       @media (max-width: 1024px) {
         .wiki-layout {
-          gap: var(--spacing-md);
-          padding: 0 var(--spacing-md);
+          gap: 2rem;
+          padding: 1.5rem;
         }
       }
 
       @media (max-width: 768px) {
+        body {
+          padding-top: var(--nav-mobile-height);
+        }
+
+        .header {
+          height: var(--nav-mobile-height) !important;
+        }
+
         .wiki-layout {
           grid-template-columns: 1fr;
+          gap: 2rem;
+          padding: 1rem;
         }
 
         .wiki-content {
-          padding: var(--spacing-md);
+          padding: 0;
         }
 
         .section-title {
-          font-size: 2em;
-        }
-
-        .article-card {
-          padding: var(--spacing-md);
+          font-size: 1.875rem;
         }
       }
     </style>
@@ -183,29 +517,21 @@ const clientCfgJSON = JSON.stringify(clientCfg);
     <main class="wiki-layout">
       <WikiSidebar />
       <div class="wiki-content">
-        <div class="section-header">
-          <h1 class="section-title">Welcome to the Wiki</h1>
-          <p class="section-subtitle">Browse our documentation and guides</p>
-        </div>
-        <div class="wiki-overview">
-          <p>Select a topic from the sidebar to get started, or browse our featured articles below.</p>
-          
-          <div class="featured-articles">
-            <h2>Featured Articles</h2>
-            <div class="article-grid">
-              <a href="/wiki/getting-started" class="article-card">
-                <h3>Getting Started</h3>
-                <p>Learn the basics of joining and playing on our server</p>
-              </a>
-              <a href="/wiki/economy" class="article-card">
-                <h3>Economy Guide</h3>
-                <p>Everything about our server's economy system</p>
-              </a>
-              <a href="/wiki/protection" class="article-card">
-                <h3>Land Protection</h3>
-                <p>How to protect your builds and items</p>
-              </a>
-            </div>
+        <div class="wiki-content-inner">
+          <div class="section-header">
+            <h1 class="section-title">Welcome to the Wiki</h1>
+            <p class="section-subtitle">Your comprehensive guide to everything on {serverConfig.name}</p>
+          </div>
+          <div class="wiki-intro">
+            <p>Welcome to the {serverConfig.name} Wiki! Here you'll find comprehensive documentation, guides, and information about our server. Whether you're a new player looking to get started or a veteran seeking advanced strategies, our wiki has everything you need to make the most of your Minecraft experience on our server.</p>
+            <p>Use the sidebar to navigate through different sections, covering everything from basic gameplay mechanics to advanced features like the economy system, quests, and community tools.</p>
+          </div>
+
+          <div class="wiki-cta">
+            <a href="/wiki/getting-started" class="wiki-button">
+              <span class="button-text">Get Started</span>
+              <span class="button-arrow">→</span>
+            </a>
           </div>
         </div>
       </div>

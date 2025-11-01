@@ -4,9 +4,7 @@ import Footer from '../../components/Footer.astro';
 import WikiSidebar from '../../components/WikiSidebar.astro';
 import WikiTocLeft from '../../components/WikiTocLeft.astro';
 import { serverConfig } from '../../config/server';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { marked } from 'marked';
+import { renderMarkdown } from '../../utils/markdownRenderer';
 import { parseFrontmatter } from '../../utils/wikiHelpers';
 
 // Get page data
@@ -26,52 +24,58 @@ const metadata = {
     description: `Learn about ${pageTitle} on ${serverConfig.name}`,
 };
 
-// Configure marked to support HTML, CSS, and JavaScript
-marked.setOptions({
-    breaks: true, // Support line breaks
-    gfm: true, // GitHub Flavored Markdown
+// Import markdown files - using raw for content rendering
+// (Astro's markdown renderer processes these using the same unified stack)
+const rawModules = import.meta.glob('../../wiki_details/*.md', { eager: true, query: '?raw', import: 'default' });
+
+// Find the markdown file matching the slug
+const fileEntry = Object.entries(rawModules).find(([file]) => {
+    const fileSlug = file.split('/').pop()?.replace('.md', '');
+    return fileSlug === slug;
 });
 
-// Get and parse markdown content
-let content = '';
+if (!fileEntry) {
+    return Astro.redirect('/404');
+}
+
+const [filePath, rawContent] = fileEntry;
+
+// Get and parse markdown content using Astro's built-in renderer
 let htmlContent = '';
 let pageTitleFromFrontmatter = pageTitle;
 let markdownBody = '';
+let extractedStyles: string[] = [];
+let extractedScripts: string[] = [];
+
 try {
-    const filePath = path.join(process.cwd(), 'src', 'wiki_details', `${slug}.md`);
-    content = await fs.readFile(filePath, 'utf-8');
+    const content = rawContent as string;
     
-    // Parse frontmatter and extract body (exclude frontmatter from markdown rendering)
+    // Parse frontmatter and extract body
     const { body, frontmatter } = parseFrontmatter(content);
     markdownBody = body;
     pageTitleFromFrontmatter = frontmatter.title || pageTitle;
     
-    // Parse markdown to HTML (HTML, CSS, and JS are allowed)
-    // Marked.js preserves HTML tags by default, so <style> and <script> tags will work
-    // HTML elements, inline styles, and JavaScript will all be preserved
-    htmlContent = await Promise.resolve(marked.parse(body));
-    
-    // Ensure headings have stable ids so TOC links work
-    const stripTags = (s) => s.replace(/<[^>]+>/g, '');
-    const slugify = (s) => stripTags(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    htmlContent = htmlContent.replace(/<h([1-6])([^>]*)>(.*?)<\/h\1>/g, (m, level, attrs, inner) => {
-        if (/\sid=\s*"[^"]+"/.test(attrs)) return m;
-        const id = slugify(inner);
-        return `<h${level} id="${id}"${attrs}>${inner}</h${level}>`;
-    });
+    // Render markdown using Astro's built-in renderer (unified/remark/rehype)
+    const renderResult = await renderMarkdown(body);
+    htmlContent = renderResult.html;
+    extractedStyles = renderResult.styles;
+    extractedScripts = renderResult.scripts;
 } catch (e) {
+    // Log error for debugging but don't expose to user
+    console.error('Error rendering wiki page:', e);
     return Astro.redirect('/404');
 }
 
 // Build list of pages for pagination using glob (raw import)
-const modules = import.meta.glob('../../wiki_details/*.md', { eager: true, as: 'raw' });
+const modules = import.meta.glob('../../wiki_details/*.md', { eager: true, query: '?raw', import: 'default' });
 const pages = Object.entries(modules).map(([file, raw]) => {
     const slugName = file.split('/').pop()?.replace('.md', '');
-    const { frontmatter } = parseFrontmatter(raw || '');
+    const { frontmatter } = parseFrontmatter(String(raw || ''));
     const title = frontmatter.title || slugName?.split('-').map(w=> w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
     const weight = frontmatter.weight !== undefined ? Number(frontmatter.weight) : 1000;
     const hidden = frontmatter.hidden === true || frontmatter.hidden === 'true';
-    return { slug: slugName, title, weight, hidden };
+    const description = frontmatter.description || '';
+    return { slug: slugName, title, weight, hidden, description };
 })
 .filter(page => !page.hidden) // Filter out hidden pages
 .sort((a,b) => {
@@ -92,138 +96,278 @@ const nextPage = currentIndex > -1 ? pages[(currentIndex + 1) % pages.length] : 
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <title>{metadata.title}</title>
         <meta name="description" content={metadata.description}>
+        <!-- Favicon and app icons -->
+        <link rel="icon" type="image/png" href="/logo.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/logo.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="/logo.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/logo.png">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="/styles/index.css">
+        {extractedStyles.map((style) => (
+            <style set:html={style} />
+        ))}
         <style>
             :root {
-                --sidebar-width: 280px;
-                --toc-sidebar-width: 240px;
-                --content-width: 800px;
-                --space-lg: 2rem;
-                --space-md: 1rem;
-                --space-sm: 0.5rem;
-                --radius-lg: 12px;
-                --radius-md: 8px;
-                --radius-sm: 6px;
-                --shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.1);
-                --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
-                --wiki-border: 1px solid rgba(255, 255, 255, 0.1);
+                --sidebar-width: 260px;
+                --toc-sidebar-width: 220px;
+                --content-width: 900px;
+                --space-lg: 3rem;
+                --space-md: 1.5rem;
+                --space-sm: 0.75rem;
+                --space-xs: 0.5rem;
+                --radius-md: 6px;
+                --radius-sm: 4px;
+            }
+
+            body {
+                background: var(--bg-primary, #0d1117);
+                color: var(--text-primary, #e6edf3);
+                padding-top: calc(var(--nav-height, 64px) + 36px);
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            /* Ensure header styles are not overridden */
+            .header {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                height: var(--nav-height, 64px) !important;
+                z-index: 1000 !important;
+                background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(45, 45, 45, 0.95) 100%) !important;
+                backdrop-filter: blur(12px) saturate(180%) !important;
+                border-bottom: 1px solid rgba(255, 107, 53, 0.2) !important;
+                box-shadow: 0 1px 3px rgba(255, 107, 53, 0.1) !important;
+            }
+
+            .nav {
+                padding: 0 !important;
+                height: 100% !important;
+                display: flex !important;
+                align-items: center !important;
+            }
+
+            .nav-container {
+                max-width: 1400px !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                padding: 0 var(--space-lg, 1.5rem) !important;
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                height: 100% !important;
+            }
+
+            .nav-menu {
+                display: flex !important;
+                gap: 0.25rem !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                flex-wrap: nowrap !important;
+            }
+
+            .nav-link {
+                color: rgba(230, 237, 243, 0.7) !important;
+                font-family: var(--font-display, 'Bungee', 'Inter', sans-serif) !important;
+                font-weight: 500 !important;
+                font-size: 0.875rem !important;
+                padding: 0.5rem 0.75rem !important;
+                border-radius: 6px !important;
+                transition: all 0.15s ease !important;
+                white-space: nowrap !important;
+                text-decoration: none !important;
+                display: inline-flex !important;
+                align-items: center !important;
+            }
+
+            .nav-link:hover {
+                color: var(--text-primary, #e6edf3) !important;
+                background-color: rgba(255, 107, 53, 0.15) !important;
+            }
+
+            .logo,
+            .logo-text {
+                font-family: var(--font-display, 'Bungee', 'Inter', sans-serif) !important;
+            }
+
+            .logo {
+                display: flex !important;
+                align-items: center !important;
+                gap: 0.625rem !important;
+                font-weight: 600 !important;
+                font-size: 1rem !important;
+                color: var(--text-primary, #e6edf3) !important;
+            }
+
+            .logo-icon {
+                width: 32px !important;
+                height: 32px !important;
+            }
+
+            .nav-toggle {
+                display: none !important;
+                flex-direction: column !important;
+                cursor: pointer !important;
+                gap: 6px !important;
+            }
+
+            .bar {
+                width: 25px !important;
+                height: 3px !important;
+                background-color: var(--text-primary, #e6edf3) !important;
+                transition: all 0.2s ease !important;
+                border-radius: 4px !important;
+            }
+
+            .nav-toggle.active .bar:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 5px) !important;
+                background-color: var(--primary-color, #58a6ff) !important;
+            }
+
+            .nav-toggle.active .bar:nth-child(2) {
+                opacity: 0 !important;
+            }
+
+            .nav-toggle.active .bar:nth-child(3) {
+                transform: rotate(-45deg) translate(7px, -6px) !important;
+                background-color: var(--primary-color, #58a6ff) !important;
+            }
+
+            /* Smooth scrolling for anchor links */
+            .markdown-content * {
+                scroll-margin-top: 6rem;
             }
 
             .wiki-layout {
                 display: grid;
                 grid-template-columns: var(--sidebar-width) 1fr var(--toc-sidebar-width);
-                gap: var(--space-lg);
-                max-width: calc(var(--toc-sidebar-width) + var(--sidebar-width) + var(--content-width) + (var(--space-lg) * 2));
-                margin: var(--space-lg) auto;
-                padding: 0 var(--space-md);
+                gap: 4rem;
+                max-width: calc(var(--toc-sidebar-width) + var(--sidebar-width) + var(--content-width) + 8rem);
+                margin: 0 auto;
+                padding: 2rem var(--space-md);
                 min-height: calc(100vh - 200px);
+                margin-top: 2rem;
             }
 
             .wiki-content {
-                background: var(--bg-card);
+                background: transparent;
                 padding: 0;
-                border-radius: var(--radius-lg);
-                box-shadow: var(--shadow-lg);
-                border: var(--wiki-border);
-                overflow: hidden;
+                border: none;
+                box-shadow: none;
+                overflow: visible;
+                max-width: var(--content-width);
             }
 
             .wiki-content-inner {
-                padding: var(--space-lg);
+                padding: 0;
             }
 
             .wiki-breadcrumbs {
-                padding: var(--space-md) var(--space-lg);
-                background: rgba(255, 255, 255, 0.02);
-                border-bottom: var(--wiki-border);
-                font-size: 0.9em;
-                color: var(--text-secondary, rgba(255,255,255,0.7));
+                padding: 0 0 var(--space-md) 0;
+                background: transparent;
+                border-bottom: none;
+                font-size: 0.875rem;
+                color: var(--text-secondary, rgba(255,255,255,0.6));
+                margin-bottom: var(--space-md);
             }
 
             .wiki-breadcrumbs a {
-                color: var(--primary-color);
+                color: var(--text-secondary, rgba(255,255,255,0.6));
                 text-decoration: none;
-                transition: opacity 0.2s;
+                transition: color 0.2s ease;
             }
 
             .wiki-breadcrumbs a:hover {
-                opacity: 0.8;
-                text-decoration: underline;
+                color: var(--primary-color);
             }
 
             .wiki-breadcrumbs span {
                 margin: 0 0.5rem;
-                color: var(--text-secondary, rgba(255,255,255,0.5));
+                color: var(--text-secondary, rgba(255,255,255,0.4));
             }
 
+            /* ===== MARKDOWN CONTENT STYLES - REBUILT FROM SCRATCH ===== */
+            
             .markdown-content {
-                line-height: 1.75;
-                color: var(--text-primary);
+                font-size: 14px;
+                line-height: 1.65;
+                color: var(--text-primary, #e6edf3);
                 max-width: 100%;
             }
 
-            /* Allow custom styles in markdown to work */
+            /* Allow custom styles in markdown */
             .markdown-content :global(style) {
                 display: block;
             }
 
-            /* Scoped styles in markdown content area */
-            .markdown-content :global(style[scoped]) {
-                /* Scoped styles work within the markdown content */
-            }
-
+            /* Headings - Reduced Sizes */
             .markdown-content h1 {
-                margin: 0 0 var(--space-lg);
-                color: var(--text-primary);
-                font-size: 2.8em;
-                font-weight: 700;
-                border-bottom: 3px solid var(--primary-color);
-                padding-bottom: var(--space-md);
-                line-height: 1.2;
+                margin: 0 0 0.875rem;
+                padding: 0;
+                font-size: 1.375rem;
+                font-weight: 600;
+                line-height: 1.3;
                 letter-spacing: -0.02em;
+                color: var(--text-primary, #e6edf3);
+                scroll-margin-top: 6rem;
             }
 
             .markdown-content h2 {
-                margin: 2.5em 0 1em;
-                color: var(--text-primary);
-                font-size: 2em;
+                margin: 1.75rem 0 0.625rem;
+                padding: 0;
+                font-size: 1.125rem;
                 font-weight: 600;
-                border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-                padding-bottom: var(--space-sm);
                 line-height: 1.3;
+                letter-spacing: -0.015em;
+                color: var(--text-primary, #e6edf3);
+                scroll-margin-top: 6rem;
             }
 
             .markdown-content h3 {
-                margin: 2em 0 1em;
-                color: var(--text-primary);
-                font-size: 1.5em;
+                margin: 1.5rem 0 0.5rem;
+                padding: 0;
+                font-size: 1rem;
                 font-weight: 600;
-                line-height: 1.4;
+                line-height: 1.35;
+                color: var(--text-primary, #e6edf3);
+                scroll-margin-top: 6rem;
             }
 
             .markdown-content h4 {
-                margin: 1.5em 0 0.75em;
-                color: var(--text-primary);
-                font-size: 1.25em;
+                margin: 1.25rem 0 0.5rem;
+                padding: 0;
+                font-size: 0.9375rem;
                 font-weight: 600;
                 line-height: 1.4;
+                color: var(--text-primary, #e6edf3);
+                scroll-margin-top: 6rem;
             }
 
-            .markdown-content hr {
-                margin: 2.5em 0;
-                border: none;
-                border-top: 2px solid rgba(255, 255, 255, 0.1);
-                background: none;
+            /* Paragraphs */
+            .markdown-content p {
+                margin: 0.875rem 0;
+                padding: 0;
+                font-size: 14px;
+                line-height: 1.7;
+                color: var(--text-primary, #e6edf3);
             }
 
-            .markdown-content ul, 
+            .markdown-content p:first-of-type {
+                margin-top: 0;
+            }
+
+            /* Lists */
+            .markdown-content ul,
             .markdown-content ol {
-                padding-left: 2rem;
-                margin: 1.25rem 0;
-                line-height: 1.8;
+                margin: 0.875rem 0;
+                padding-left: 1.5rem;
+                line-height: 1.75;
+                font-size: 14px !important;
             }
 
             .markdown-content ul {
@@ -235,195 +379,500 @@ const nextPage = currentIndex > -1 ? pages[(currentIndex + 1) % pages.length] : 
             }
 
             .markdown-content li {
-                margin: 0.75rem 0;
-                padding-left: 0.5rem;
+                margin: 0.375rem 0;
+                padding-left: 0.25rem;
+                line-height: 1.65;
+                font-size: 14px !important;
+            }
+
+            .markdown-content li p {
+                margin: 0.25rem 0;
+                font-size: 14px !important;
+            }
+
+            .markdown-content li p:first-child {
+                margin-top: 0;
+            }
+
+            .markdown-content li p:last-child {
+                margin-bottom: 0;
             }
 
             .markdown-content li ul,
             .markdown-content li ol {
-                margin-top: 0.5rem;
-                margin-bottom: 0.5rem;
+                margin: 0.375rem 0;
             }
 
-            .markdown-content p {
-                margin: 1.25rem 0;
-                font-size: 1.05em;
-                line-height: 1.8;
-            }
-
-            .markdown-content p:first-of-type {
-                margin-top: 0;
-            }
-
-            .markdown-content code {
-                background: rgba(255, 107, 53, 0.15);
-                color: var(--primary-color);
-                padding: 0.25rem 0.5rem;
-                border-radius: var(--radius-sm);
-                font-size: 0.9em;
-                font-family: 'JetBrains Mono', 'Monaco', 'Courier New', monospace;
-                font-weight: 500;
-                border: 1px solid rgba(255, 107, 53, 0.2);
-            }
-
-            .markdown-content pre {
-                background: #1a1a1a;
-                color: #e0e0e0;
-                padding: var(--space-lg);
-                border-radius: var(--radius-md);
-                overflow-x: auto;
-                margin: 1.5rem 0;
-                border: var(--wiki-border);
-                box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
-            }
-
-            .markdown-content pre code {
-                background: transparent;
-                color: inherit;
-                padding: 0;
+            /* Horizontal Rule */
+            .markdown-content hr {
+                margin: 2rem 0;
                 border: none;
-                font-size: 0.9em;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+                background: none;
+            }
+
+            /* Inline Code - Single backticks */
+            .markdown-content code:not(pre code) {
+                background: rgba(110, 118, 129, 0.4);
+                color: #e6edf3;
+                padding: 0.2em 0.5em;
+                margin: 0 0.15em 0 0;
+                border-radius: 3px;
+                font-size: 85%;
+                font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', monospace;
                 font-weight: normal;
+                display: inline-block;
+                vertical-align: baseline;
+                line-height: 1.5;
+                box-sizing: border-box;
+                white-space: nowrap;
+                word-break: keep-all;
             }
 
-            .markdown-content a {
-                color: var(--primary-color);
-                text-decoration: underline;
-                text-decoration-color: rgba(255, 107, 53, 0.4);
-                text-underline-offset: 2px;
-                transition: all 0.2s ease;
-            }
-
-            .markdown-content a:hover {
-                color: #ff8c5f;
-                text-decoration-color: var(--primary-color);
-            }
-
-            .markdown-content blockquote {
-                border-left: 4px solid var(--primary-color);
-                margin: 1.5rem 0;
-                padding: var(--space-md) 0 var(--space-md) var(--space-lg);
-                background: rgba(255, 107, 53, 0.08);
-                border-radius: 0 var(--radius-md) var(--radius-md) 0;
-                font-style: italic;
+            /* Code Blocks - Triple backticks (GitHub style) */
+            .markdown-content pre {
+                background: #161b22;
+                color: #e6edf3;
+                padding: 16px;
+                margin: 1em 0;
+                border-radius: 6px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                font-size: 85%;
+                line-height: 1.45;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                white-space: pre;
+                word-wrap: normal;
+                display: block;
                 position: relative;
             }
 
-            .markdown-content blockquote::before {
-                content: '"';
-                position: absolute;
-                left: var(--space-md);
-                top: var(--space-sm);
-                font-size: 3em;
-                color: var(--primary-color);
-                opacity: 0.3;
-                font-family: Georgia, serif;
-                line-height: 1;
+            .markdown-content pre code {
+                background: transparent !important;
+                color: inherit !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+                border-radius: 0 !important;
+                font-size: inherit !important;
+                font-weight: normal !important;
+                font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', monospace !important;
+                display: block !important;
+                white-space: pre !important;
+                word-wrap: normal !important;
+                word-break: normal !important;
+                line-height: inherit !important;
+                overflow: visible !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                min-width: 0;
             }
 
+            /* Ensure proper spacing around code blocks */
+            .markdown-content p + pre,
+            .markdown-content ul + pre,
+            .markdown-content ol + pre {
+                margin-top: 16px;
+            }
+
+            .markdown-content pre + p,
+            .markdown-content pre + ul,
+            .markdown-content pre + ol {
+                margin-top: 16px;
+            }
+
+            /* Prevent inline code inside code blocks from having background */
+            .markdown-content pre code code {
+                background: transparent !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+            }
+
+            /* Ensure code blocks don't break into separate elements */
+            .markdown-content pre {
+                display: block !important;
+            }
+
+            /* Fix any potential issues with code block content */
+            .markdown-content pre code {
+                text-align: left !important;
+                direction: ltr !important;
+                unicode-bidi: bidi-override !important;
+            }
+
+            /* Ensure inline code elements don't overlap */
+            .markdown-content p code,
+            .markdown-content li code,
+            .markdown-content td code,
+            .markdown-content th code {
+                position: relative;
+                z-index: 0;
+            }
+
+            /* Fix spacing between adjacent inline code elements */
+            .markdown-content code:not(pre code) + code:not(pre code) {
+                margin-left: 0.2em;
+            }
+
+            /* Ensure inline code doesn't break to new lines unnecessarily */
+            .markdown-content code:not(pre code) {
+                max-width: 100%;
+                overflow-wrap: break-word;
+            }
+
+            /* Additional fix for code blocks - ensure they stay as single blocks */
+            .markdown-content pre code * {
+                display: inline !important;
+            }
+
+            /* Fix inline code spacing in list items */
+            .markdown-content li code:not(pre code) {
+                margin-right: 0.3em;
+            }
+
+            /* Ensure code blocks render all content as one continuous block */
+            .markdown-content pre {
+                min-height: 1em;
+            }
+
+            /* Prevent code blocks from breaking */
+            .markdown-content pre,
+            .markdown-content pre code {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            /* Links */
+            .markdown-content a {
+                color: var(--primary-color, #58a6ff);
+                text-decoration: none;
+                border-bottom: 1px solid rgba(88, 166, 255, 0.3);
+                transition: all 0.15s ease;
+            }
+
+            .markdown-content a:hover {
+                color: #79c0ff;
+                border-bottom-color: rgba(121, 192, 255, 0.5);
+            }
+
+            /* Blockquotes */
+            .markdown-content blockquote {
+                margin: 1.5rem 0;
+                padding: 0 0 0 1rem;
+                border-left: 3px solid rgba(110, 118, 129, 0.4);
+                background: transparent;
+                color: rgba(230, 237, 243, 0.8);
+                font-style: normal;
+            }
+
+            /* Tables */
             .markdown-content table {
                 width: 100%;
+                margin: 1.5rem 0;
                 border-collapse: collapse;
-                margin: 2rem 0;
-                background: rgba(255, 255, 255, 0.02);
-                border-radius: var(--radius-md);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 6px;
                 overflow: hidden;
-                border: var(--wiki-border);
+                background: transparent;
             }
 
             .markdown-content th,
             .markdown-content td {
-                padding: 0.875rem 1rem;
+                padding: 0.75rem 1rem;
                 border: 1px solid rgba(255, 255, 255, 0.08);
                 text-align: left;
             }
 
             .markdown-content th {
-                background: rgba(255, 107, 53, 0.15);
+                background: rgba(22, 27, 34, 0.6);
                 font-weight: 600;
-                color: var(--text-primary);
-                text-transform: uppercase;
-                font-size: 0.85em;
-                letter-spacing: 0.5px;
             }
 
+            /* Highlights */
+            .markdown-content mark {
+                background: rgba(255, 107, 53, 0.2);
+                color: inherit;
+                padding: 0.1em 0.2em;
+                border-radius: 2px;
+            }
+
+
             .markdown-content tr:nth-child(even) td {
-                background: rgba(255, 255, 255, 0.02);
+                background: rgba(22, 27, 34, 0.3);
             }
 
             .markdown-content tr:hover td {
-                background: rgba(255, 107, 53, 0.05);
+                background: rgba(22, 27, 34, 0.5);
+            }
+
+            /* Custom Scrollbar */
+            ::-webkit-scrollbar {
+                width: 10px;
+                height: 10px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: rgba(26, 26, 26, 0.5);
+                border-radius: 5px;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: rgba(255, 107, 53, 0.4);
+                border-radius: 5px;
+                transition: background 0.2s ease;
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: rgba(255, 107, 53, 0.6);
+            }
+
+            * {
+                scrollbar-width: thin;
+                scrollbar-color: rgba(255, 107, 53, 0.4) rgba(26, 26, 26, 0.5);
             }
 
             .wiki-pagination {
                 display: flex;
-                justify-content: space-between;
+                flex-direction: column;
                 gap: 1rem;
-                margin-top: 3rem;
-                padding-top: var(--space-lg);
-                border-top: var(--wiki-border);
-                align-items: center;
+                margin-top: 4rem;
+                padding-top: 2rem;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
             }
 
             .wiki-pagination a {
-                color: var(--text-primary);
-                background: rgba(255, 255, 255, 0.03);
-                padding: 0.75rem 1.25rem;
-                border-radius: var(--radius-md);
-                border: var(--wiki-border);
+                color: var(--text-primary, #e6edf3);
+                background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+                padding: 0.625rem 0.875rem;
+                border-radius: 8px;
+                border: 1px solid rgba(255, 255, 255, 0.08);
                 text-decoration: none;
-                transition: all 0.2s ease;
-                font-weight: 500;
-                display: inline-flex;
+                transition: all 0.3s ease;
+                display: flex;
+                flex-direction: row;
                 align-items: center;
-                gap: 0.5rem;
+                justify-content: space-between;
+                gap: 0.75rem;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .wiki-pagination a::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, rgba(255, 107, 53, 0.6), rgba(243, 156, 18, 0.6));
+                transform: scaleX(0);
+                transition: transform 0.3s ease;
+                transform-origin: left;
+            }
+
+            .wiki-pagination a::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.08), transparent);
+                transition: left 0.6s ease;
             }
 
             .wiki-pagination a:hover {
-                background: rgba(255,107,53,0.12);
-                color: var(--primary-color);
-                border-color: rgba(255,107,53,0.3);
-                transform: translateY(-2px);
-                box-shadow: 0 4px 8px rgba(255, 107, 53, 0.15);
+                background: rgba(255, 107, 53, 0.06);
+                border-color: rgba(255, 107, 53, 0.2);
+                transform: translateY(-3px);
+                box-shadow: 0 8px 24px rgba(255, 107, 53, 0.15);
+            }
+
+            .wiki-pagination a:hover::before {
+                transform: scaleX(1);
+            }
+
+            .wiki-pagination a:hover::after {
+                left: 100%;
+            }
+
+            .wiki-pagination .pagination-content {
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+                flex: 1;
+                min-width: 0;
+            }
+
+            .wiki-pagination a.wiki-next .pagination-content {
+                align-items: flex-end;
+                text-align: right;
+            }
+
+            .wiki-pagination .pagination-label {
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: rgba(255, 107, 53, 0.7);
+                display: flex;
+                align-items: center;
+                gap: 0.375rem;
+            }
+
+            .wiki-pagination .pagination-title {
+                font-size: 0.875rem;
+                font-weight: 600;
+                color: var(--text-primary, #e6edf3);
+                line-height: 1.4;
+            }
+
+            .wiki-pagination .pagination-description {
+                font-size: 0.6875rem;
+                color: rgba(230, 237, 243, 0.6);
+                line-height: 1.4;
+                display: -webkit-box;
+                -webkit-line-clamp: 1;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .wiki-pagination .pagination-arrow {
+                font-size: 1rem;
+                transition: transform 0.3s ease;
+                flex-shrink: 0;
+                color: rgba(255, 107, 53, 0.7);
+                display: inline-block;
+            }
+
+            .wiki-pagination a:hover .pagination-arrow {
+                transform: translateX(-4px);
+                color: rgba(255, 107, 53, 0.9);
+            }
+
+            .wiki-pagination .wiki-next:hover .pagination-arrow {
+                transform: translateX(4px);
             }
 
             .wiki-pagination a.wiki-next {
-                margin-left: auto;
+                flex-direction: row-reverse;
+            }
+
+            .wiki-pagination > div {
+                display: none;
+            }
+
+            @media (max-width: 768px) {
+                .wiki-pagination {
+                    gap: 0.625rem;
+                }
+
+                .wiki-pagination a {
+                    padding: 0.625rem 0.75rem;
+                }
+
+                .wiki-pagination .pagination-title {
+                    font-size: 0.8125rem;
+                }
+
+                .wiki-pagination .pagination-description {
+                    font-size: 0.625rem;
+                }
             }
 
             @media (max-width: 1400px) {
                 .wiki-layout {
                     grid-template-columns: var(--sidebar-width) 1fr;
-                    max-width: calc(var(--sidebar-width) + var(--content-width) + var(--space-lg));
+                    gap: 3rem;
+                    max-width: calc(var(--sidebar-width) + var(--content-width) + 3rem);
                 }
             }
 
             @media (max-width: 1024px) {
                 .wiki-layout {
-                    gap: var(--space-md);
-                    padding: 0 var(--space-md);
+                    gap: 2rem;
+                    padding: 1.5rem;
+                }
+
+                .markdown-content {
+                    font-size: 15px;
                 }
             }
 
             @media (max-width: 768px) {
+                body {
+                    padding-top: var(--nav-mobile-height, 56px);
+                }
+
+                .header {
+                    height: var(--nav-mobile-height, 56px) !important;
+                }
+
+                .nav-toggle {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    gap: 5px !important;
+                    cursor: pointer !important;
+                    padding: 0.5rem !important;
+                    margin-left: 0.5rem !important;
+                    border-radius: 6px !important;
+                    transition: background-color 0.15s ease !important;
+                }
+
+                .nav-toggle:hover {
+                    background-color: rgba(110, 118, 129, 0.1) !important;
+                }
+
+                .nav-menu {
+                    display: none !important;
+                }
+
+                .nav-menu.active {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    position: fixed !important;
+                    top: var(--nav-mobile-height, 56px) !important;
+                    left: 0 !important;
+                    right: 0 !important;
+                    background: linear-gradient(135deg, rgba(26, 26, 26, 0.98) 0%, rgba(45, 45, 45, 0.98) 100%) !important;
+                    backdrop-filter: blur(12px) saturate(180%) !important;
+                    padding: var(--space-md, 1rem) var(--space-lg, 1.5rem) !important;
+                    border-top: 1px solid rgba(255, 107, 53, 0.2) !important;
+                    gap: 0.25rem !important;
+                    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.15) !important;
+                }
+
+                .nav-menu.active .nav-link:hover {
+                    background-color: rgba(255, 107, 53, 0.15) !important;
+                }
+
+                .nav-menu.active .nav-link {
+                    font-family: var(--font-display, 'Bungee', 'Inter', sans-serif) !important;
+                    text-align: left !important;
+                    padding: 0.75rem 1rem !important;
+                    font-size: 0.9375rem !important;
+                }
+
                 .wiki-layout {
                     grid-template-columns: 1fr;
+                    gap: 2rem;
+                    padding: 1rem;
                 }
 
                 .wiki-content {
-                    padding: var(--space-md);
+                    padding: 0;
                 }
 
                 .markdown-content h1 {
-                    font-size: 2em;
+                    font-size: 1.875rem;
                 }
 
                 .markdown-content h2 {
-                    font-size: 1.5em;
+                    font-size: 1.375rem;
                 }
 
                 .markdown-content h3 {
-                    font-size: 1.2em;
+                    font-size: 1.125rem;
                 }
             }
         </style>
@@ -447,23 +896,42 @@ const nextPage = currentIndex > -1 ? pages[(currentIndex + 1) % pages.length] : 
                                     <div class="wiki-pagination">
                                         {prevPage ? (
                                             <a class="wiki-prev" href={`/wiki/${prevPage.slug}`}>
-                                                <span>←</span>
-                                                <span>{prevPage.title}</span>
+                                                <div class="pagination-content">
+                                                    <div class="pagination-label">
+                                                        <span class="pagination-arrow">←</span>
+                                                        <span>Previous</span>
+                                                    </div>
+                                                    <div class="pagination-title">{prevPage.title}</div>
+                                                    {prevPage.description ? (
+                                                        <div class="pagination-description">{prevPage.description}</div>
+                                                    ) : null}
+                                                </div>
                                             </a>
-                                        ) : <span></span>}
+                                        ) : null}
                                         {nextPage ? (
                                             <a class="wiki-next" href={`/wiki/${nextPage.slug}`}>
-                                                <span>{nextPage.title}</span>
-                                                <span>→</span>
+                                                <div class="pagination-content">
+                                                    <div class="pagination-label">
+                                                        <span>Next</span>
+                                                        <span class="pagination-arrow">→</span>
+                                                    </div>
+                                                    <div class="pagination-title">{nextPage.title}</div>
+                                                    {nextPage.description ? (
+                                                        <div class="pagination-description">{nextPage.description}</div>
+                                                    ) : null}
+                                                </div>
                                             </a>
-                                        ) : <span></span>}
+                                        ) : null}
                                     </div>
                                 </div>
                         </div>
-                        <WikiTocLeft current={slug} rawContent={markdownBody || content} />
+                        <WikiTocLeft current={slug} rawContent={markdownBody} />
                 </main>
 
         <Footer serverStatus={{ online: false, players: { online: 0, max: 0 }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
+        {extractedScripts.map((script) => (
+            <script is:inline set:html={script} />
+        ))}
         <script type="module" src="/scripts/main.js"></script>
     </body>
 </html>

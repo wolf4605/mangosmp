@@ -1,0 +1,222 @@
+---
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import { serverConfig } from '../config/server';
+
+export const metadata = {
+  title: `404 - Page Not Found | ${serverConfig.name}`,
+  description: `The page you're looking for doesn't exist on ${serverConfig.name}`,
+};
+
+// Randomly select an error message from the config
+const errorMessages = serverConfig.errorMessages404 || [];
+const randomMessage = errorMessages.length > 0 
+  ? errorMessages[Math.floor(Math.random() * errorMessages.length)]
+  : "The page you're looking for doesn't exist. It might have been moved, deleted, or you might have entered the wrong URL.";
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{metadata.title}</title>
+    <meta name="description" content={metadata.description}>
+    <!-- Favicon and app icons -->
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/logo.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/index.css">
+    <style>
+      :root {
+        --nav-height: 64px;
+        --nav-mobile-height: 56px;
+      }
+
+      body {
+        padding-top: calc(var(--nav-height) + 36px);
+        background: #0d1117;
+        color: #e6edf3;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: rgba(26, 26, 26, 0.5);
+        border-radius: 5px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 107, 53, 0.4);
+        border-radius: 5px;
+        transition: background 0.2s ease;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 107, 53, 0.6);
+      }
+
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 107, 53, 0.4) rgba(26, 26, 26, 0.5);
+      }
+
+      .error-container {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 2rem;
+        min-height: calc(100vh - var(--nav-height) - 200px);
+      }
+
+      .error-content {
+        text-align: center;
+        max-width: 600px;
+        width: 100%;
+      }
+
+      .error-code {
+        font-size: clamp(6rem, 15vw, 10rem);
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary-color, #ff6b35), var(--accent-color, #f39c12));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.05em;
+      }
+
+      .error-title {
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+        font-weight: 600;
+        color: #e6edf3;
+        margin-bottom: 1rem;
+        letter-spacing: -0.02em;
+      }
+
+      .error-description {
+        font-size: 1.125rem;
+        color: rgba(230, 237, 243, 0.7);
+        line-height: 1.75;
+        margin-bottom: 2.5rem;
+      }
+
+      .error-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .error-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.875rem 1.75rem;
+        background: rgba(255, 107, 53, 0.15);
+        border: 1px solid rgba(255, 107, 53, 0.3);
+        border-radius: 8px;
+        color: var(--primary-color, #ff6b35);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9375rem;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .error-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.2), transparent);
+        transition: left 0.5s ease;
+      }
+
+      .error-btn:hover {
+        background: rgba(255, 107, 53, 0.25);
+        border-color: rgba(255, 107, 53, 0.5);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+      }
+
+      .error-btn:hover::before {
+        left: 100%;
+      }
+
+      .error-btn.primary {
+        background: linear-gradient(135deg, var(--primary-color, #ff6b35), var(--accent-color, #f39c12));
+        border-color: transparent;
+        color: #ffffff;
+      }
+
+      .error-btn.primary:hover {
+        background: linear-gradient(135deg, #ff7a47, #f4a942);
+        box-shadow: 0 4px 16px rgba(255, 107, 53, 0.4);
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding-top: var(--nav-mobile-height);
+        }
+
+        .error-container {
+          padding: 2rem 1rem;
+        }
+
+        .error-actions {
+          flex-direction: column;
+        }
+
+        .error-btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <Navigation />
+    </header>
+
+    <main class="error-container">
+      <div class="error-content">
+        <div class="error-code">404</div>
+        <h1 class="error-title">Page Not Found</h1>
+        <p class="error-description">
+          {randomMessage}
+        </p>
+        <div class="error-actions">
+          <a href="/" class="error-btn primary">
+            <span>←</span>
+            <span>Go Home</span>
+          </a>
+          <a href="/wiki" class="error-btn">
+            <span>Browse Wiki</span>
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <Footer serverStatus={{ online: false, players: { online: 0, max: 0 }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
+    <script type="module" src="/scripts/main.js"></script>
+  </body>
+</html>
+

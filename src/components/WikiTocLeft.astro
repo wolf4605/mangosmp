@@ -58,33 +58,36 @@ if (current && rawContent) {
 
 <style>
     .wiki-toc-left {
-        background: var(--bg-card);
+        background: transparent;
         padding: 0;
-        border-radius: var(--radius-lg, 12px);
-        width: var(--toc-sidebar-width, 240px);
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0;
+        width: var(--toc-sidebar-width, 220px);
+        box-shadow: none;
+        border: none;
         position: sticky;
-        top: var(--space-xl, 2rem);
+        top: 2rem;
         height: fit-content;
         max-height: calc(100vh - 4rem);
         overflow-y: auto;
         overflow-x: hidden;
+        /* Move scrollbar to left side */
+        direction: rtl;
     }
-
+    
     .wiki-toc-left nav {
-        padding: var(--space-md, 1rem);
+        direction: ltr; /* Reverse content direction back to normal */
+        padding: 0;
     }
 
     .wiki-toc-left h3 {
-        margin: 0 0 var(--space-md, 1rem);
-        padding-bottom: var(--space-md, 1rem);
-        border-bottom: 3px solid var(--primary-color);
-        color: var(--primary-color);
-        font-size: 0.9em;
-        font-weight: 700;
+        margin: 0 0 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: none;
+        color: rgba(230, 237, 243, 0.7);
+        font-size: 0.75rem;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.05em;
     }
 
     .wiki-toc-left ul {
@@ -98,44 +101,45 @@ if (current && rawContent) {
     }
 
     .toc-link {
-        color: var(--text-primary);
+        color: rgba(230, 237, 243, 0.6);
         text-decoration: none;
         display: block;
-        padding: 0.6rem 0.75rem;
-        border-radius: var(--radius-md, 8px);
-        transition: all 0.2s ease;
-        border-left: 3px solid transparent;
-        font-size: 0.9em;
-        line-height: 1.5;
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--radius-sm, 4px);
+        transition: all 0.15s ease;
+        border-left: none;
+        font-size: 0.8125rem;
+        line-height: 1.6;
     }
 
     .toc-link:hover {
-        background-color: rgba(255, 107, 53, 0.1);
-        border-left-color: var(--primary-color);
-        color: var(--primary-color);
-        transform: translateX(3px);
+        background-color: rgba(110, 118, 129, 0.1);
+        border-left-color: transparent;
+        color: var(--text-primary, #e6edf3);
+        transform: none;
     }
 
     /* Indent based on heading level */
     .toc-level-1 {
         padding-left: 0;
+        font-weight: 500;
     }
 
     .toc-level-2 {
-        padding-left: 0.5rem;
+        padding-left: 0.75rem;
     }
 
     .toc-level-3 {
-        padding-left: 1rem;
-    }
-
-    .toc-level-4 {
         padding-left: 1.5rem;
     }
 
-    /* Custom scrollbar for webkit browsers */
+    .toc-level-4 {
+        padding-left: 2.25rem;
+    }
+
+    /* Custom scrollbar for webkit browsers - thinner and on left */
     .wiki-toc-left::-webkit-scrollbar {
-        width: 8px;
+        width: 4px;
     }
 
     .wiki-toc-left::-webkit-scrollbar-track {
@@ -143,12 +147,17 @@ if (current && rawContent) {
     }
 
     .wiki-toc-left::-webkit-scrollbar-thumb {
-        background-color: rgba(255,255,255,0.06);
-        border-radius: 4px;
+        background-color: rgba(110, 118, 129, 0.3);
+        border-radius: 2px;
     }
 
     .wiki-toc-left::-webkit-scrollbar-thumb:hover {
-        background-color: rgba(255,255,255,0.12);
+        background-color: rgba(110, 118, 129, 0.5);
+    }
+    
+    /* Hide scrollbar arrows */
+    .wiki-toc-left::-webkit-scrollbar-button {
+        display: none;
     }
 
     @media (max-width: 1024px) {

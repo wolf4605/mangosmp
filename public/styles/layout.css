@@ -1,13 +1,13 @@
 /* Global layout variables */
 :root {
-  --nav-height: 80px;
-  --nav-mobile-height: 70px;
+  --nav-height: 64px;
+  --nav-mobile-height: 56px;
   --page-padding: 2rem;
 }
 
 /* Layout adjustments for fixed navigation */
 body {
-  padding-top: var(--nav-height);
+  padding-top: calc(var(--nav-height) + 36px); /* Nav height + news feed height */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -51,7 +51,7 @@ footer {
   }
   
   body {
-    padding-top: var(--nav-mobile-height);
+    padding-top: calc(var(--nav-mobile-height) + 32px); /* Mobile nav + news feed */
   }
   
   .header {

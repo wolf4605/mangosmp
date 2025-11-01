@@ -30,6 +30,7 @@ export const serverConfig = {
   youtube: "https://youtube.com/@mangosmp",
   reddit: "https://reddit.com/r/mangosmp",
   tiktok: "https://www.tiktok.com/@ludwigmango/",
+  koFi: "https://ko-fi.com/mangosmp", // Ko-fi donation link
 
   // SEO and metadata
   description: "Join Mango SMP, the most welcoming Minecraft survival server. Build, explore, and create lasting friendships in our vibrant community.",
@@ -134,6 +135,20 @@ export const serverConfig = {
   
   // Status/cache preferences (ms)
   statusUpdateInterval: 60000,
+  
+  // 404 Error Messages - Minecraft themed error messages that are randomly displayed
+  errorMessages404: [
+    "This chunk failed to load! The page you're looking for seems to have been mined away by a creeper. Maybe try checking your coordinates?",
+    "Error 404: Block not found. This page doesn't exist in our world—it might have been removed with a diamond pickaxe!",
+    "Oops! Looks like you fell into the void. This page isn't in our dimension. Try using an ender pearl to teleport back!",
+    "404: Texture missing! This page block hasn't been rendered yet. It might still be generating in the world...",
+    "The page you're searching for has despawned! Just like items on the ground, after 5 minutes... wait, that's not how pages work!",
+    "Entity not found: This page appears to have wandered off or been struck by lightning. Try looking for it in a different biome!",
+    "404: Structure not generated. The page you're trying to access hasn't been built yet. Perhaps the server needs a restart?",
+    "This page is missing! It's like trying to craft a diamond sword without diamonds. You'll need to find the right recipe (URL)!",
+    "Chunk error: The page failed to generate. This might be because it's in an unloaded chunk—try moving closer to spawn!",
+    "404: Biome not found! This page doesn't exist in any biome we know of. Maybe you're looking for something in a modded dimension?"
+  ],
   
 };
 

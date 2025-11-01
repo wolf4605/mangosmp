@@ -1,6 +1,7 @@
 ---
 // @ts-nocheck
 import { parseFrontmatter } from '../utils/wikiHelpers';
+import { serverConfig } from '../config/server';
 
 // Load markdown files as raw text so we can read frontmatter and headings
 const modules = /** @type {Record<string,string>} */ (import.meta.glob('../wiki_details/*.md', { eager: true, query: '?raw', import: 'default' }));
@@ -49,38 +50,58 @@ const { current } = Astro.props || {};
                 </li>
             ))}
         </ul>
+        {serverConfig.koFi && (
+            <a href={serverConfig.koFi} target="_blank" rel="noopener noreferrer" class="ko-fi-button-sidebar">
+                <img src="/icons/kofi_logo.png" alt="Support us on Ko-fi" class="ko-fi-icon-sidebar" loading="lazy" decoding="async">
+                <span>Support us on Ko-fi</span>
+            </a>
+        )}
     </nav>
 </aside>
 
 <style>
     .wiki-sidebar {
-        background: var(--bg-card);
+        background: transparent;
         padding: 0;
-        border-radius: var(--radius-lg, 12px);
-        width: var(--sidebar-width, 280px);
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0;
+        width: var(--sidebar-width, 260px);
+        box-shadow: none;
+        border: none;
         position: sticky;
-        top: var(--space-xl, 2rem);
+        top: 2rem;
         height: fit-content;
         max-height: calc(100vh - 4rem);
         overflow-y: auto;
         overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
     }
 
     .wiki-sidebar nav {
-        padding: var(--space-md, 1rem);
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
+    
+    .wiki-sidebar nav ul {
+        flex: 1;
+        overflow-y: auto;
+        min-height: 0;
+        margin-bottom: 1rem;
     }
 
     .wiki-sidebar h2 {
-        margin: 0 0 var(--space-md, 1rem);
-        padding-bottom: var(--space-md, 1rem);
-        border-bottom: 3px solid var(--primary-color);
-        color: var(--primary-color);
-        font-size: 1.4em;
-        font-weight: 700;
+        margin: 0 0 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: none;
+        color: var(--text-primary, #e6edf3);
+        font-size: 0.875rem;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.05em;
+        color: rgba(230, 237, 243, 0.7);
     }
 
     .wiki-sidebar ul {
@@ -94,48 +115,42 @@ const { current } = Astro.props || {};
     }
 
     .wiki-link {
-        color: var(--text-primary);
+        color: var(--text-primary, #e6edf3);
         text-decoration: none;
         display: block;
-        padding: 0.875rem 1rem;
-        border-radius: var(--radius-md, 8px);
-        transition: all 0.2s ease;
-        border-left: 4px solid transparent;
-        font-size: 1.05em;
+        padding: 0.375rem 0.75rem;
+        border-radius: var(--radius-md, 6px);
+        transition: all 0.15s ease;
+        border-left: none;
+        font-size: 0.875rem;
         position: relative;
-        margin-bottom: 0.25rem;
+        margin-bottom: 0.125rem;
+        line-height: 1.5;
     }
 
     .wiki-link:hover {
-        background-color: rgba(255, 107, 53, 0.1);
-        border-left-color: var(--primary-color);
-        color: var(--primary-color);
-        transform: translateX(4px);
-        box-shadow: 0 2px 8px rgba(255, 107, 53, 0.1);
+        background-color: rgba(110, 118, 129, 0.15);
+        border-left-color: transparent;
+        color: var(--text-primary, #e6edf3);
+        transform: none;
+        box-shadow: none;
     }
 
     .wiki-link.active {
-        background-color: rgba(255, 107, 53, 0.15);
-        border-left-color: var(--primary-color);
-        color: var(--primary-color);
-        font-weight: 600;
-        box-shadow: 0 2px 12px rgba(255, 107, 53, 0.2);
+        background-color: rgba(88, 166, 255, 0.15);
+        border-left-color: transparent;
+        color: var(--primary-color, #58a6ff);
+        font-weight: 500;
+        box-shadow: none;
     }
 
     .wiki-link.active::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 4px;
-        background: var(--primary-color);
-        border-radius: 0 2px 2px 0;
+        display: none;
     }
 
-    /* Custom scrollbar for webkit browsers */
+    /* Custom scrollbar for webkit browsers - thinner and without arrows */
     .wiki-sidebar::-webkit-scrollbar {
-        width: 8px;
+        width: 4px;
     }
 
     .wiki-sidebar::-webkit-scrollbar-track {
@@ -143,12 +158,56 @@ const { current } = Astro.props || {};
     }
 
     .wiki-sidebar::-webkit-scrollbar-thumb {
-        background-color: rgba(255,255,255,0.06);
-        border-radius: 4px;
+        background-color: rgba(110, 118, 129, 0.3);
+        border-radius: 2px;
     }
 
     .wiki-sidebar::-webkit-scrollbar-thumb:hover {
-        background-color: rgba(255,255,255,0.12);
+        background-color: rgba(110, 118, 129, 0.5);
+    }
+    
+    /* Hide scrollbar arrows */
+    .wiki-sidebar::-webkit-scrollbar-button {
+        display: none;
+    }
+
+    /* Ko-fi button in sidebar - always visible at bottom */
+    .ko-fi-button-sidebar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: auto;
+        padding: 0.75rem 1rem;
+        background: linear-gradient(135deg, #13C3FF 0%, #5A67F5 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: var(--radius-md, 6px);
+        font-weight: 600;
+        font-size: 0.8125rem;
+        transition: all 0.15s ease;
+        box-shadow: 0 2px 8px rgba(19, 195, 255, 0.3);
+        width: 100%;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .ko-fi-button-sidebar:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(19, 195, 255, 0.4);
+        color: white;
+    }
+
+    .ko-fi-icon-sidebar {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .ko-fi-button-sidebar span {
+        flex: 1;
+        text-align: center;
     }
 
     @media (max-width: 768px) {

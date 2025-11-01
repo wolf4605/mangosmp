@@ -1,0 +1,254 @@
+---
+import { newsFeedItems, type NewsFeedItem, type NewsFeedTag } from '../config/news_feed';
+
+// Filter only active items
+const activeItems = newsFeedItems.filter(item => item.active);
+
+// If no active items, don't render
+if (activeItems.length === 0) {
+  return null;
+}
+---
+
+<div class="news-feed-wrapper">
+  <div class="news-feed" id="news-feed">
+    {activeItems.map((item, index) => (
+      <div class={`news-item news-item-${item.tag}`} data-tag={item.tag}>
+        {item.link ? (
+          <a href={item.link} class="news-link" target={item.link.startsWith('http') ? '_blank' : undefined} rel={item.link.startsWith('http') ? 'noopener noreferrer' : undefined}>
+            <span class="news-message">{item.message}</span>
+          </a>
+        ) : (
+          <span class="news-message">{item.message}</span>
+        )}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const newsFeed = document.getElementById('news-feed');
+    if (!newsFeed) return;
+    
+    // Wait for layout to be complete
+    setTimeout(() => {
+      const items = Array.from(newsFeed.querySelectorAll('.news-item'));
+      if (items.length === 0) return;
+      
+      // Calculate total width of one set of items
+      let totalWidth = 0;
+      items.forEach(item => {
+        totalWidth += item.getBoundingClientRect().width;
+      });
+      
+      if (totalWidth === 0) return; // Safety check
+      
+      // Clone items multiple times for seamless infinite scroll
+      for (let i = 0; i < 2; i++) {
+        items.forEach(item => {
+          const clone = item.cloneNode(true);
+          newsFeed.appendChild(clone);
+        });
+      }
+      
+      let position = 0;
+      const speed = 0.75; // pixels per frame
+      let animationId;
+      let lastTime = performance.now();
+      
+      function animate(currentTime) {
+        const deltaTime = currentTime - lastTime;
+        lastTime = currentTime;
+        
+        // Frame-independent movement (smooth regardless of frame rate)
+        const frameSpeed = speed * (deltaTime / 16.67); // Normalize to 60fps
+        
+        position -= frameSpeed;
+        
+        // Use transform3d for hardware acceleration
+        newsFeed.style.transform = `translate3d(${position}px, 0, 0)`;
+        
+        // Seamless loop - reset before it's visible
+        if (Math.abs(position) >= totalWidth) {
+          position += totalWidth;
+        }
+        
+        animationId = requestAnimationFrame(animate);
+      }
+      
+      animationId = requestAnimationFrame(animate);
+      
+      // Pause on hover for better UX
+      const wrapper = newsFeed.closest('.news-feed-wrapper');
+      if (wrapper) {
+        let isPaused = false;
+        
+        wrapper.addEventListener('mouseenter', () => {
+          isPaused = true;
+          cancelAnimationFrame(animationId);
+        });
+        
+        wrapper.addEventListener('mouseleave', () => {
+          isPaused = false;
+          lastTime = performance.now();
+          animationId = requestAnimationFrame(animate);
+        });
+      }
+    }, 200);
+  });
+</script>
+
+<style>
+  .news-feed-wrapper {
+    position: fixed;
+    top: var(--nav-height, 64px);
+    left: 0;
+    right: 0;
+    height: 36px;
+    background: rgba(26, 26, 26, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255, 107, 53, 0.15);
+    overflow: hidden;
+    z-index: calc(var(--z-sticky, 1020) - 1);
+    display: flex;
+    align-items: center;
+  }
+
+  .news-feed {
+    display: flex;
+    white-space: nowrap;
+    will-change: transform;
+    transform: translate3d(0, 0, 0); /* Force hardware acceleration */
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  .news-item {
+    padding: 0.5rem 1.5rem;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    flex-shrink: 0;
+    transform: translateZ(0); /* Force GPU acceleration */
+  }
+
+  .news-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    transition: opacity 0.2s ease;
+  }
+
+  .news-link:hover {
+    opacity: 0.8;
+  }
+
+  .news-message {
+    white-space: nowrap;
+  }
+
+  /* Default tag styling */
+  .news-item-default {
+    color: var(--text-secondary, rgba(230, 237, 243, 0.8));
+    background: transparent;
+  }
+
+  /* Promotion tag styling */
+  .news-item-promotion {
+    color: #FFD700;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 165, 0, 0.15) 100%);
+    font-weight: 600;
+  }
+
+  .news-item-promotion .news-message::before {
+    content: '🎉 ';
+    margin-right: 0.25rem;
+  }
+
+  /* Important tag styling */
+  .news-item-important {
+    color: #FF6B6B;
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.15) 0%, rgba(220, 53, 69, 0.15) 100%);
+    font-weight: 600;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .news-item-important .news-message::before {
+    content: '⚠️ ';
+    margin-right: 0.25rem;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.85;
+    }
+  }
+
+  /* Announcement tag styling */
+  .news-item-announcement {
+    color: #4ECDC4;
+    background: linear-gradient(135deg, rgba(78, 205, 196, 0.15) 0%, rgba(69, 162, 158, 0.15) 100%);
+    font-weight: 500;
+  }
+
+  .news-item-announcement .news-message::before {
+    content: '📢 ';
+    margin-right: 0.25rem;
+  }
+
+  /* Event tag styling */
+  .news-item-event {
+    color: #95E1D3;
+    background: linear-gradient(135deg, rgba(149, 225, 211, 0.15) 0%, rgba(116, 185, 255, 0.15) 100%);
+    font-weight: 600;
+  }
+
+  .news-item-event .news-message::before {
+    content: '🏆 ';
+    margin-right: 0.25rem;
+  }
+
+  /* Update tag styling */
+  .news-item-update {
+    color: #A8E6CF;
+    background: linear-gradient(135deg, rgba(168, 230, 207, 0.15) 0%, rgba(137, 196, 244, 0.15) 100%);
+    font-weight: 500;
+  }
+
+  .news-item-update .news-message::before {
+    content: '✨ ';
+    margin-right: 0.25rem;
+  }
+
+  @media (max-width: 768px) {
+    .news-feed-wrapper {
+      top: var(--nav-mobile-height, 56px);
+      height: 32px;
+    }
+
+    .news-item {
+      padding: 0.375rem 1rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Hide on very small screens if needed */
+  @media (max-width: 480px) {
+    .news-feed-wrapper {
+      height: 30px;
+    }
+
+    .news-item {
+      padding: 0.25rem 0.75rem;
+      font-size: 0.6875rem;
+    }
+  }
+</style>
+

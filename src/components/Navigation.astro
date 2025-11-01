@@ -1,5 +1,6 @@
 ---
 import { serverConfig } from '../config/server';
+import NewsFeed from './NewsFeed.astro';
 ---
 
 <header class="header">
@@ -26,6 +27,8 @@ import { serverConfig } from '../config/server';
     </div>
   </nav>
 </header>
+
+<NewsFeed />
 
 <script type="module">
   import { initMobileNav } from '../scripts/mobileNav.js';
