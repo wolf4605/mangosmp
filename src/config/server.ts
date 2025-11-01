@@ -69,6 +69,42 @@ export const serverConfig = {
       description: "Play on both Java Edition and Bedrock Edition with full crossplay support via GeyserMC."
     }
   ],
+
+  // Additional showcase features (added from admin) — these will show in the features grid
+  // Icons can be swapped with proper image assets under /public when available.
+  // Note: the Features component uses a fallback emoji if the image isn't found.
+  featuresAdditional: [
+    {
+      icon: "server_map.png",
+      title: "Server Map",
+      description: "Get a live view of the world. See other players and builds in real time."
+    },
+    {
+      icon: "graves.png",
+      title: "Graves",
+      description: "Keep your items safe after death. Graves last 1 hour and protect your loot."
+    },
+    {
+      icon: "crates.png",
+      title: "Crates",
+      description: "Earn crate keys by voting, donating and key-alls. Open crates for special rewards."
+    },
+    {
+      icon: "pets.png",
+      title: "Pets",
+      description: "Companion mobs that fight alongside you, carry items, and level up with you."
+    },
+    {
+      icon: "daily_quests.png",
+      title: "Daily Quests",
+      description: "Complete 3 random quests every day to receive rewards like claim blocks and money."
+    },
+    {
+      icon: "donation_ranks.png",
+      title: "Donation Ranks",
+      description: "Support the server via the store. Only cosmetics require donations."
+    }
+  ],
   
   // Server rules configuration
   rules: [

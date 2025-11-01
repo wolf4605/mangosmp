@@ -1,0 +1,5 @@
+---
+// Redirect legacy /wiki/:slug routes to the new root-level /:slug
+const { slug } = Astro.params;
+throw Astro.redirect(`/${slug}`, 308);
+---

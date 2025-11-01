@@ -118,6 +118,18 @@ body.menu-open {
   padding-top: calc(var(--header-offset) + var(--space-xl) + env(safe-area-inset-top));
 }
 
+/* Wiki landing needs a touch more space under the fixed header */
+.page-main.wiki-main {
+  /* Reduce by 2.25rem for a tighter fit as requested */
+  padding-top: calc(
+    var(--header-offset)
+    + var(--space-xl)
+    + var(--space-xs)
+    - 2.25rem
+    + env(safe-area-inset-top)
+  );
+}
+
 /* Offset in-page anchor targets to account for fixed header */
 :target {
   scroll-margin-top: calc(var(--header-offset) + var(--space-sm) + env(safe-area-inset-top));
@@ -185,8 +197,8 @@ h4 {
 p {
   margin-bottom: var(--space-md);
   color: var(--text-secondary);
-  font-size: 1.05rem;
-  line-height: 1.7; /* slightly more comfortable to read */
+  font-size: 1rem;
+  line-height: 1.65; /* slightly tighter for a compact, tasteful look */
 }
 
 /* Link styles with hover effects */
@@ -472,6 +484,23 @@ main {
   height: 100%;
   object-fit: cover;
   opacity: 0.3;
+  /* Move image slightly down and scale to avoid bottom gap */
+  transform: translateY(6%) scale(1.06);
+  transform-origin: center top;
+  transition: transform 280ms ease;
+}
+
+/* Slightly reduce transform on smaller screens so focal point stays visible */
+@media (max-width: 900px) {
+  .hero-banner {
+    transform: translateY(8%) scale(1.1);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-banner {
+    transform: translateY(10%) scale(1.14);
+  }
 }
 
 /* Overlay for better text readability */
@@ -515,7 +544,8 @@ main {
 
 /* Reduce top spacing before the feature boxes under "Browse Topics" */
 .wiki-browse {
-  padding-top: var(--space-xl);
+  /* Slight top spacing under the page heading */
+  padding-top: var(--space-md);
   padding-bottom: var(--space-2xl); /* tighter space below the cards */
 }
 
@@ -692,6 +722,13 @@ main {
   font-size: 1.2rem;
 }
 
+/* Compact button variant for inline card actions */
+.btn-small {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.95rem;
+  border-radius: 8px;
+}
+
 /* Button icon styling */
 .btn-icon {
   display: inline-flex;
@@ -848,6 +885,40 @@ p .ip-address {
   border-color: var(--primary-color);
 }
 
+/* Compact wiki subpage tweaks (smaller boxes and left-aligned subtitle) */
+.wiki-card {
+  /* slightly tighter padding for wiki pages so inner cards feel smaller */
+  padding: var(--space-xl);
+}
+
+.wiki-card .section-subtitle {
+  max-width: 900px;
+  margin: 0 0 var(--space-lg) 0; /* remove auto-centering */
+  text-align: left; /* ensure text starts at the left edge */
+  color: var(--text-secondary);
+}
+
+.wiki-card .info-card {
+  /* reduce inner card padding and radius to make boxes smaller */
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+  border: 1px solid var(--border-color);
+}
+
+.wiki-card .info-card h3 {
+  color: var(--text-accent);
+  margin-bottom: calc(var(--space-xs));
+  font-size: 1.05rem;
+}
+
+.wiki-card .info-card p {
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.98rem;
+}
+
 /* Tighter heading spacing inside wiki cards */
 .wiki-card h3 {
   margin-bottom: var(--space-sm);
@@ -960,7 +1031,7 @@ p .ip-address {
 /* Feature card styling */
 .feature-card {
   background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-  padding: var(--space-2xl);
+  padding: var(--space-xl);
   border-radius: var(--radius-xl);
   border: 1px solid rgba(255,255,255,0.1);
   text-align: center;
@@ -992,6 +1063,111 @@ p .ip-address {
 .feature-card:hover::before {
   transform: scaleX(1);
 }
+
+/* Tasteful accent for the Voice Chat feature card */
+.feature-card-voice {
+  background: linear-gradient(180deg, rgba(52,152,219,0.06), rgba(255,255,255,0.01));
+  border: 1px solid rgba(52,152,219,0.12);
+}
+.feature-card-voice .feature-title {
+  color: var(--info-color);
+}
+.feature-card-voice .feature-icon {
+  /* ensure no background or glow behind the inline headphone SVG */
+  background: transparent;
+}
+.feature-card-voice .feature-icon svg {
+  width: 56px;
+  height: 56px;
+  fill: currentColor;
+  color: var(--primary-color);
+  /* remove drop-shadow / glow so the icon appears clean on the card */
+  filter: none;
+}
+.feature-card-voice .feature-description {
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+}
+
+/* Per-card color accents (subtle tints, border, and title color) */
+.feature-card-protection {
+  background: linear-gradient(180deg, rgba(255,107,53,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,107,53,0.08);
+}
+.feature-card-protection .feature-title { color: rgba(255,107,53,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+.feature-card-economy {
+  background: linear-gradient(180deg, rgba(39,174,96,0.03), rgba(255,255,255,0.01));
+  border: 1px solid rgba(39,174,96,0.08);
+}
+.feature-card-economy .feature-title { color: rgba(39,174,96,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+.feature-card-freeperks {
+  background: linear-gradient(180deg, rgba(243,156,18,0.03), rgba(255,255,255,0.01));
+  border: 1px solid rgba(243,156,18,0.08);
+}
+.feature-card-freeperks .feature-title { color: rgba(243,156,18,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+.feature-card-travel {
+  background: linear-gradient(180deg, rgba(155,89,182,0.03), rgba(255,255,255,0.01));
+  border: 1px solid rgba(155,89,182,0.08);
+}
+.feature-card-travel .feature-title { color: rgba(155,89,182,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+.feature-card-gameplay {
+  background: linear-gradient(180deg, rgba(192,57,43,0.03), rgba(255,255,255,0.01));
+  border: 1px solid rgba(192,57,43,0.08);
+}
+.feature-card-gameplay .feature-title { color: rgba(192,57,43,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+.feature-card-cosmetics {
+  background: linear-gradient(180deg, rgba(255,105,180,0.03), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,105,180,0.08);
+}
+.feature-card-cosmetics .feature-title { color: rgba(255,105,180,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+/* voice kept as-is (blue tint) */
+
+.feature-card-servermap {
+  background: linear-gradient(180deg, rgba(52,152,219,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(52,152,219,0.06);
+}
+.feature-card-servermap .feature-title { color: rgba(52,152,219,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+.feature-card-graves {
+  background: linear-gradient(180deg, rgba(127,140,141,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(127,140,141,0.06);
+}
+.feature-card-graves .feature-title { color: rgba(127,140,141,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+.feature-card-donation {
+  background: linear-gradient(180deg, rgba(241,196,15,0.03), rgba(255,255,255,0.01));
+  border: 1px solid rgba(241,196,15,0.08);
+}
+.feature-card-donation .feature-title { color: rgba(241,196,15,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+.feature-card-interface {
+  background: linear-gradient(180deg, rgba(52,73,94,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(52,73,94,0.06);
+}
+.feature-card-interface .feature-title { color: rgba(52,73,94,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
+
+.feature-card-stats {
+  background: linear-gradient(180deg, rgba(26,188,156,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(26,188,156,0.06);
+}
+.feature-card-stats .feature-title { color: rgba(26,188,156,1); }
+/* removed colored box-shadow around emoji icons to avoid boxed outlines */
 
 /* Feature icon styling */
 .feature-icon {
@@ -1030,6 +1206,15 @@ p .ip-address {
   animation: iconPulse 2s ease-in-out infinite;
 }
 
+/* Emoji sizing inside feature icons */
+.feature-icon-emoji {
+  font-size: 2.2rem; /* match the visual weight of the svg icon */
+  line-height: 1;
+  display: inline-block;
+}
+
+/* (feature-photo removed) */
+
 /* Icon pulse animation */
 @keyframes iconPulse {
   0%, 100% {
@@ -1041,7 +1226,7 @@ p .ip-address {
 }
 
 .feature-title {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 700;
   margin-bottom: var(--space-md);
   color: var(--text-primary);
@@ -1049,8 +1234,8 @@ p .ip-address {
 
 .feature-description {
   color: var(--text-secondary);
-  line-height: 1.6;
-    font-size: 1rem;
+  line-height: 1.55;
+  font-size: 0.95rem;
 }
 
 /* ===== SERVER INFO SECTION ===== */
@@ -1074,6 +1259,27 @@ p .ip-address {
   border-radius: var(--radius-xl);
   border: 1px solid rgba(255,255,255,0.1);
   transition: all var(--transition-normal);
+}
+
+/* Card action area (buttons) */
+.info-card .card-actions {
+  margin-top: var(--space-md);
+}
+
+.download-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.download-btn::before {
+  /* small download arrow icon using CSS content fallback (visual hint) */
+  content: "\2193"; /* downward arrow glyph */
+  display: inline-block;
+  font-size: 1.05rem;
+  transform: translateY(-1px);
+  color: var(--text-primary);
 }
 
 .info-card:hover {
@@ -1110,6 +1316,14 @@ p .ip-address {
   font-weight: 600;
 }
 
+/* Force top/bottom dividers for special cases (e.g., single-item lists) */
+.info-list.force-dividers li:first-child {
+  border-top: 1px solid var(--border-color);
+}
+.info-list.force-dividers li:last-child {
+  border-bottom: 1px solid var(--border-color);
+}
+
 /* Connect info styling */
 .connect-info p {
   margin-bottom: var(--space-lg);
@@ -1142,6 +1356,10 @@ p .ip-address {
 .rules {
   background: var(--bg-secondary);
   position: relative;
+  /* add breathing room below the rules cards so they don't touch the next section */
+  padding-bottom: var(--space-3xl);
+  /* pull the rules block up slightly so it sits closer to the previous section */
+  margin-top: -10px; /* user requested 10px */
 }
 
 .rules::before {
@@ -1230,6 +1448,64 @@ p .ip-address {
   color: var(--text-secondary);
   line-height: 1.6;
   margin-bottom: 0;
+}
+
+/* ===== RULES PAGE TWEAKS ===== */
+/* Specific adjustments to make the /rules page more compact and card-like
+   without affecting other info-lists or rules components used elsewhere. */
+.rules-page .section-subtitle {
+  max-width: 900px;
+  margin: 0 0 var(--space-lg) 0;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.rules-page .section-title {
+  display: inline-block; /* keep underline width matched to the text */
+}
+
+.rules-page .info-list {
+  display: block;
+  margin-top: var(--space-lg);
+}
+
+
+.rules-page .info-list li {
+  border: none; /* remove dividing line around overall list items */
+  padding: 0;
+  margin-bottom: var(--space-md); /* tighter spacing between cards */
+}
+
+.rules-page .info-card {
+  padding: var(--space-md); /* reduced padding to make cards more compact */
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.rules-page .info-card h3 {
+  color: var(--text-accent);
+  margin-bottom: calc(var(--space-xs));
+  font-size: 1.05rem;
+}
+
+.rules-page .info-card p {
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.98rem;
+}
+
+.rules-page .info-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255,107,53,0.85);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.40);
+}
+
+.rules-page .section-title {
+  margin-bottom: var(--space-md);
 }
 
 /* ===== COMMUNITY SECTION ===== */

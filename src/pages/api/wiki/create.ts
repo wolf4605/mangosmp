@@ -51,7 +51,7 @@ export const metadata = {
           <div class="nav-menu" id="nav-menu">
             <a href="/" class="nav-link">Home</a>
             <a href="/#features" class="nav-link">Features</a>
-            <a href="/#rules" class="nav-link">Rules</a>
+            <a href="/rules" class="nav-link">Rules</a>
             <a href="/#community" class="nav-link">Community</a>
             <a href="/#join" class="nav-link">Join Server</a>
             <a href="/wiki" class="nav-link">Wiki</a>
@@ -80,7 +80,7 @@ export const metadata = {
     <Footer serverStatus={{ online: false, players: { online: 0, max: 0 }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
 
     <Navigation />
-    <script type="module" src="/src/scripts/main.js"></script>
+    <script type="module" src="/scripts/main.js"></script>
   </body>
 </html>
 `;

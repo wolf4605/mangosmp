@@ -27,6 +27,9 @@ function getFeatureEmoji(iconName: string): string {
   };
   return emojiMap[iconName] || "⭐";
 }
+
+// Merge primary features with any additional ones (keeps backward compatibility)
+const allFeatures = [...(serverConfig.features || []), ...(serverConfig.featuresAdditional || [])];
 ---
 
 <!-- Features Section -->
@@ -40,7 +43,7 @@ function getFeatureEmoji(iconName: string): string {
     </div>
     
     <div class="features-grid">
-      {serverConfig.features.map((feature, index) => (
+        {allFeatures.map((feature, index) => (
         <div class="feature-card">
           <div class="feature-icon">
             <img src={`/${feature.icon}`} alt={feature.title} loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">

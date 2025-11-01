@@ -38,7 +38,7 @@ export const metadata = {
           <div class="nav-menu" id="nav-menu" role="menubar">
             <a href="/" class="nav-link">Home</a>
             <a href="/#features" class="nav-link">Features</a>
-            <a href="/#rules" class="nav-link">Rules</a>
+            <a href="/rules" class="nav-link">Rules</a>
             <a href="/#community" class="nav-link">Community</a>
             <a href="/#join" class="nav-link">Join Server</a>
             <a href="/wiki" class="nav-link">Wiki</a>
@@ -88,7 +88,7 @@ export const metadata = {
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap: var(--space-md);">
-              <a href="/wiki/commands" class="btn btn-secondary">Commands Reference</a>
+              <a href="/commands" class="btn btn-secondary">Commands Reference</a>
               <a href="/wiki" class="btn btn-secondary">Wiki Home</a>
               <a href="{serverConfig.discord}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Open Discord</a>
             </div>
@@ -230,6 +230,6 @@ export const metadata = {
     <Footer serverStatus={{ online: false, players: { online: 0, max: serverConfig.maxPlayers }, version: serverConfig.version, motd: '', latency: undefined, lastUpdated: new Date() }} />
 
     <Navigation />
-    <script type="module" src="/src/scripts/main.js" defer></script>
+  <script type="module" src="/scripts/main.js" defer></script>
   </body>
   </html>

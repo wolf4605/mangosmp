@@ -1,15 +1,8 @@
 {
   "version": 2,
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/static-build",
-      "config": { "distDir": "dist" }
-    }
-  ],
-  "routes": [
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
+  "redirects": [
+    { "source": "/wiki/:slug", "destination": "/:slug", "permanent": true },
+    { "source": "/wiki/:slug/", "destination": "/:slug", "permanent": true }
   ],
   "github": {
     "silent": false
