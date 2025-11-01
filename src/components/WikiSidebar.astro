@@ -1,0 +1,162 @@
+---
+// @ts-nocheck
+import { parseFrontmatter } from '../utils/wikiHelpers';
+
+// Load markdown files as raw text so we can read frontmatter and headings
+const modules = /** @type {Record<string,string>} */ (import.meta.glob('../wiki_details/*.md', { eager: true, query: '?raw', import: 'default' }));
+
+// Helper to derive slug/title
+function filenameToSlug(file) {
+    return file.split('/').pop()?.replace('.md', '');
+}
+
+/** @type {{file:string,slug:string,title:string,weight:number,hidden:boolean,category:string,tags:string[],description:string,raw:string}[]} */
+const wikiPages = Object.entries(modules).map(([file, raw]) => {
+    const rawText = /** @type {string} */ (raw || '');
+    const slug = filenameToSlug(file);
+    const { frontmatter } = parseFrontmatter(String(rawText));
+    const title = frontmatter.title || slug?.split('-').map(w=> w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+    const weight = frontmatter.weight !== undefined ? Number(frontmatter.weight) : 1000;
+    const hidden = frontmatter.hidden === true || frontmatter.hidden === 'true';
+    const category = frontmatter.category || '';
+    const tags = Array.isArray(frontmatter.tags) ? frontmatter.tags : 
+                 (typeof frontmatter.tags === 'string' ? frontmatter.tags.split(',').map(t => t.trim()) : []);
+    const description = frontmatter.description || '';
+    return { file, slug, title, weight, hidden, category, tags, description, raw: rawText };
+})
+.filter(page => !page.hidden) // Filter out hidden pages
+.sort((a,b) => {
+    // sort by weight asc, then title
+    if ((a.weight || 0) !== (b.weight || 0)) return (a.weight||0) - (b.weight||0);
+    return a.title.localeCompare(b.title);
+});
+
+// Accept current page slug as a prop
+const { current } = Astro.props || {};
+
+---
+
+<aside class="wiki-sidebar">
+    <nav>
+        <h2>Wiki Pages</h2>
+        <ul>
+            {wikiPages.map(page => (
+                <li>
+                    <a href={`/wiki/${page.slug}`} 
+                       class={`wiki-link ${current === page.slug ? 'active' : ''}`}>
+                        {page.title}
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </nav>
+</aside>
+
+<style>
+    .wiki-sidebar {
+        background: var(--bg-card);
+        padding: 0;
+        border-radius: var(--radius-lg, 12px);
+        width: var(--sidebar-width, 280px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: sticky;
+        top: var(--space-xl, 2rem);
+        height: fit-content;
+        max-height: calc(100vh - 4rem);
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .wiki-sidebar nav {
+        padding: var(--space-md, 1rem);
+    }
+
+    .wiki-sidebar h2 {
+        margin: 0 0 var(--space-md, 1rem);
+        padding-bottom: var(--space-md, 1rem);
+        border-bottom: 3px solid var(--primary-color);
+        color: var(--primary-color);
+        font-size: 1.4em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .wiki-sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .wiki-sidebar li {
+        margin: 0.25rem 0;
+    }
+
+    .wiki-link {
+        color: var(--text-primary);
+        text-decoration: none;
+        display: block;
+        padding: 0.875rem 1rem;
+        border-radius: var(--radius-md, 8px);
+        transition: all 0.2s ease;
+        border-left: 4px solid transparent;
+        font-size: 1.05em;
+        position: relative;
+        margin-bottom: 0.25rem;
+    }
+
+    .wiki-link:hover {
+        background-color: rgba(255, 107, 53, 0.1);
+        border-left-color: var(--primary-color);
+        color: var(--primary-color);
+        transform: translateX(4px);
+        box-shadow: 0 2px 8px rgba(255, 107, 53, 0.1);
+    }
+
+    .wiki-link.active {
+        background-color: rgba(255, 107, 53, 0.15);
+        border-left-color: var(--primary-color);
+        color: var(--primary-color);
+        font-weight: 600;
+        box-shadow: 0 2px 12px rgba(255, 107, 53, 0.2);
+    }
+
+    .wiki-link.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--primary-color);
+        border-radius: 0 2px 2px 0;
+    }
+
+    /* Custom scrollbar for webkit browsers */
+    .wiki-sidebar::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .wiki-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .wiki-sidebar::-webkit-scrollbar-thumb {
+        background-color: rgba(255,255,255,0.06);
+        border-radius: 4px;
+    }
+
+    .wiki-sidebar::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(255,255,255,0.12);
+    }
+
+    @media (max-width: 768px) {
+        .wiki-sidebar {
+            position: relative;
+            top: 0;
+            width: 100%;
+            margin-bottom: var(--spacing-md, 1rem);
+        }
+    }
+</style>

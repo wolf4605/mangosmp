@@ -1,0 +1,60 @@
+/* Global layout variables */
+:root {
+  --nav-height: 80px;
+  --nav-mobile-height: 70px;
+  --page-padding: 2rem;
+}
+
+/* Layout adjustments for fixed navigation */
+body {
+  padding-top: var(--nav-height);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Navigation styles */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  background: var(--color-background);
+  z-index: 1000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Main content wrapper */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--max-width, 1200px);
+  margin: 0 auto;
+  padding: var(--page-padding);
+}
+
+/* Wiki specific layout adjustments */
+.wiki-layout {
+  padding-top: 0 !important;
+}
+
+/* Footer adjustments */
+footer {
+  margin-top: auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  :root {
+    --page-padding: 1rem;
+  }
+  
+  body {
+    padding-top: var(--nav-mobile-height);
+  }
+  
+  .header {
+    height: var(--nav-mobile-height);
+  }
+}

@@ -1,14 +1,37 @@
 ---
-/**
- * Client-side Navigation Component
- * Handles mobile navigation functionality
- */
+import { serverConfig } from '../config/server';
 ---
 
-<script>
-  // This script will run only on the client side
-  import { initMobileNav } from '../scripts/mobileNav';
-  document.addEventListener('DOMContentLoaded', () => {
-    initMobileNav();
-  });
+<header class="header">
+  <nav class="nav" role="navigation" aria-label="Main Navigation">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <div class="logo">
+          <img src="/logo_large.png" alt="Mango SMP Logo" class="logo-icon" loading="lazy" decoding="async">
+          <span class="logo-text">{serverConfig.name}</span>
+        </div>
+      </div>
+      <div class="nav-menu" id="nav-menu">
+        <a href="/" class="nav-link">Home</a>
+        <a href="/#features" class="nav-link">Features</a>
+        <a href="/rules" class="nav-link">Rules</a>
+        <a href="/#community" class="nav-link">Community</a>
+        <a href="/#join" class="nav-link">Join Server</a>
+        <a href="/wiki" class="nav-link">Wiki</a>
+        <a href="https://store.mangosmp.org" class="nav-link" target="_blank" rel="noopener noreferrer">Shop</a>
+      </div>
+      <div class="nav-toggle" id="nav-toggle">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<script type="module">
+  import { initMobileNav } from '../scripts/mobileNav.js';
+  if (typeof window !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+      initMobileNav();
+    });
+  }
 </script>

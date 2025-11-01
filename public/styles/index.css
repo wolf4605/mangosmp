@@ -1,0 +1,5 @@
+/* Import layout styles */
+@import 'layout.css';
+
+/* Rest of main.css content */
+@import 'main.css';

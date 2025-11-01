@@ -1,0 +1,160 @@
+---
+// @ts-nocheck
+// Left sidebar component for "On this page" TOC
+// Accept current page slug as a prop to render per-page TOC
+const { current, rawContent } = Astro.props || {};
+
+// Helper to extract TOC from markdown content
+function slugifyHeading(text) {
+    return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+let currentToc = [];
+if (current && rawContent) {
+    // extract headings (h1, h2, h3, h4) from body content
+    // Note: rawContent should already be the body without frontmatter
+    const lines = String(rawContent).split(/\r?\n/);
+    const toc = /** @type {any[]} */ ([]);
+    
+    for (const line of lines) {
+        // Match all heading levels
+        const h1 = line.match(/^#\s+(.*)/);
+        const h2 = line.match(/^##\s+(.*)/);
+        const h3 = line.match(/^###\s+(.*)/);
+        const h4 = line.match(/^####\s+(.*)/);
+        
+        if (h1) {
+            const text = h1[1].trim();
+            if (text) toc.push({ level: 1, text, id: slugifyHeading(text) });
+        } else if (h2) {
+            const text = h2[1].trim();
+            if (text) toc.push({ level: 2, text, id: slugifyHeading(text) });
+        } else if (h3) {
+            const text = h3[1].trim();
+            if (text) toc.push({ level: 3, text, id: slugifyHeading(text) });
+        } else if (h4) {
+            const text = h4[1].trim();
+            if (text) toc.push({ level: 4, text, id: slugifyHeading(text) });
+        }
+    }
+    currentToc = toc;
+}
+---
+
+{current && currentToc.length > 0 && (
+    <aside class="wiki-toc-left">
+        <nav>
+            <h3>On this page</h3>
+            <ul>
+                {currentToc.map(item => (
+                    <li class={`toc-level-${item.level}`}>
+                        <a href={`#${item.id}`} class="toc-link">{item.text}</a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    </aside>
+)}
+
+<style>
+    .wiki-toc-left {
+        background: var(--bg-card);
+        padding: 0;
+        border-radius: var(--radius-lg, 12px);
+        width: var(--toc-sidebar-width, 240px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: sticky;
+        top: var(--space-xl, 2rem);
+        height: fit-content;
+        max-height: calc(100vh - 4rem);
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .wiki-toc-left nav {
+        padding: var(--space-md, 1rem);
+    }
+
+    .wiki-toc-left h3 {
+        margin: 0 0 var(--space-md, 1rem);
+        padding-bottom: var(--space-md, 1rem);
+        border-bottom: 3px solid var(--primary-color);
+        color: var(--primary-color);
+        font-size: 0.9em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .wiki-toc-left ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .wiki-toc-left li {
+        margin: 0.3rem 0;
+    }
+
+    .toc-link {
+        color: var(--text-primary);
+        text-decoration: none;
+        display: block;
+        padding: 0.6rem 0.75rem;
+        border-radius: var(--radius-md, 8px);
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+        font-size: 0.9em;
+        line-height: 1.5;
+    }
+
+    .toc-link:hover {
+        background-color: rgba(255, 107, 53, 0.1);
+        border-left-color: var(--primary-color);
+        color: var(--primary-color);
+        transform: translateX(3px);
+    }
+
+    /* Indent based on heading level */
+    .toc-level-1 {
+        padding-left: 0;
+    }
+
+    .toc-level-2 {
+        padding-left: 0.5rem;
+    }
+
+    .toc-level-3 {
+        padding-left: 1rem;
+    }
+
+    .toc-level-4 {
+        padding-left: 1.5rem;
+    }
+
+    /* Custom scrollbar for webkit browsers */
+    .wiki-toc-left::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .wiki-toc-left::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .wiki-toc-left::-webkit-scrollbar-thumb {
+        background-color: rgba(255,255,255,0.06);
+        border-radius: 4px;
+    }
+
+    .wiki-toc-left::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(255,255,255,0.12);
+    }
+
+    @media (max-width: 1024px) {
+        .wiki-toc-left {
+            display: none; /* Hide on smaller screens */
+        }
+    }
+</style>
+

@@ -1,0 +1,113 @@
+---
+// Extracts headings from markdown content and displays them as a TOC
+function slugifyHeading(text: string) {
+    return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+export interface Props {
+    content?: string;
+}
+
+const { content } = Astro.props;
+
+// Build TOC from headings in the content
+const toc = [];
+if (content) {
+    const lines = content.split(/\r?\n/);
+    let inFront = false;
+    let frontEndReached = false;
+    for (const line of lines) {
+        if (!frontEndReached && line.trim().startsWith('---')) {
+            inFront = !inFront;
+            if (!inFront) frontEndReached = true;
+            continue;
+        }
+        if (inFront) continue;
+        const h2 = line.match(/^##\s+(.*)/);
+        const h3 = line.match(/^###\s+(.*)/);
+        if (h2) {
+            const text = h2[1].trim();
+            toc.push({ level: 2, text, id: slugifyHeading(text) });
+        } else if (h3) {
+            const text = h3[1].trim();
+            toc.push({ level: 3, text, id: slugifyHeading(text) });
+        }
+    }
+}
+---
+
+{toc.length > 0 && (
+    <aside class="wiki-toc">
+        <h3>On this page</h3>
+        <ul>
+            {toc.map(item => (
+                <li class={item.level === 3 ? 'toc-sub' : 'toc-main'}>
+                    <a href={`#${item.id}`}>{item.text}</a>
+                </li>
+            ))}
+        </ul>
+    </aside>
+)}
+
+<style>
+    .wiki-toc {
+        background: var(--bg-card);
+        padding: var(--space-md, 1rem);
+        border-radius: var(--radius-lg, 12px);
+        width: var(--sidebar-width, 280px);
+        box-shadow: var(--shadow-medium, 0 4px 6px rgba(0, 0, 0, 0.1));
+        position: sticky;
+        top: var(--space-xl, 2rem);
+        height: fit-content;
+        max-height: calc(100vh - 4rem);
+        overflow-y: auto;
+        margin-left: var(--space-xl, 2rem);
+    }
+
+    .wiki-toc h3 {
+        margin: 0 0 var(--space-md, 1rem);
+        padding-bottom: var(--space-md, 1rem);
+        border-bottom: 2px solid var(--border-color, #404040);
+        color: var(--primary-color);
+        font-size: 1.3em;
+        font-weight: 600;
+    }
+
+    .wiki-toc ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .wiki-toc li {
+        margin: 0.25rem 0;
+    }
+
+    .wiki-toc a {
+        color: var(--text-primary);
+        text-decoration: none;
+        display: block;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-md, 8px);
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+        font-size: 1em;
+    }
+
+    .toc-sub {
+        padding-left: var(--space-md, 1rem);
+    }
+
+    .wiki-toc a:hover {
+        background-color: rgba(255, 107, 53, 0.08);
+        border-left-color: var(--primary-color);
+        color: var(--primary-color);
+        transform: translateX(4px);
+    }
+
+    @media (max-width: 1200px) {
+        .wiki-toc {
+            display: none; /* Hide on smaller screens */
+        }
+    }
+</style>
