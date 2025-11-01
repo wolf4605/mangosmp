@@ -15,7 +15,11 @@ import react from '@astrojs/react';
 
 // https://astro.build/config
 export default defineConfig({
-  adapter: vercel(),
+  adapter: vercel({
+    webAnalytics: {
+      enabled: false,
+    },
+  }),
   // Use server output so API routes under src/pages/api work on Vercel Functions
   output: 'server',
   integrations: [react()],
